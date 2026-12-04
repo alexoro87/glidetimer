@@ -41,6 +41,7 @@
 }
 
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 body { background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 14px; line-height: 1.4; }
 button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
 button:disabled { cursor: not-allowed; }
@@ -257,6 +258,22 @@ h1, h2, h3 { margin: 0; text-wrap: balance; }
 .hours { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 8px; font-size: 11px; color: var(--muted); text-align: center; }
 .note { font-size: 12px; color: var(--muted); }
 
+/* ---------- Guided tour ---------- */
+.b-tour { height: 40px; padding: 0 14px; border-radius: 10px; background: var(--chip); color: var(--on-chip); font-weight: 600; font-size: 13px; display: flex; align-items: center; gap: 8px; }
+.tour { position: fixed; z-index: 50; right: calc(16px + env(safe-area-inset-right, 0px)); bottom: calc(16px + env(safe-area-inset-bottom, 0px)); width: min(380px, calc(100vw - 32px)); background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow); padding: 16px 18px; display: flex; flex-direction: column; gap: 8px; animation: tin .25s ease-out; }
+.tour-step { font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent-text); display: flex; justify-content: space-between; gap: 8px; }
+.tour-step span:last-child { color: var(--muted); }
+.tour h2 { font-family: var(--display); font-weight: 800; font-size: 20px; line-height: 1.15; }
+.tour p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.45; }
+.tour-prog { height: 4px; border-radius: 2px; background: var(--line-2); overflow: hidden; margin-top: 4px; }
+.tour-prog i { display: block; height: 100%; background: var(--accent); transition: width .3s; }
+.tour-btns { display: flex; justify-content: space-between; gap: 8px; margin-top: 4px; }
+.tour-btns .b-pri { height: 42px; padding: 0 18px; font-size: 14px; }
+.tour-btns .ghost { height: 42px; }
+.tour-focus { outline: 3px solid var(--accent) !important; outline-offset: -3px; border-radius: 14px; animation: ring 1.6s ease-in-out infinite; }
+@keyframes ring { 50% { outline-color: transparent; } }
+.tour-app > .phone, .tour-app > .tablet { box-shadow: 0 0 0 4px var(--accent), var(--shadow); }
+
 /* ---------- Courier app ---------- */
 .cv-head { background: var(--side); color: #FFFFFF; padding: 18px 18px 20px; display: flex; flex-direction: column; gap: 14px; }
 .cv-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
@@ -303,6 +320,8 @@ h1, h2, h3 { margin: 0; text-wrap: balance; }
   .col-client, .col-courier { align-items: center; }
   .phone { width: 100%; max-width: 400px; height: min(800px, calc(100dvh - 170px)); min-height: 620px; }
   .tablet { height: min(800px, calc(100dvh - 170px)); min-height: 620px; }
+  .touring .phone, .touring .tablet { height: calc(100dvh - 360px); min-height: 440px; }
+  .touring .lede { display: none; }
 }
 @container (max-width: 760px) {
   .r-shell { flex-direction: column; }
@@ -331,6 +350,7 @@ h1, h2, h3 { margin: 0; text-wrap: balance; }
         <button role="tab" id="seg-resto" data-action="mview" data-v="resto" aria-selected="false">Restaurante <span class="badge" id="seg-badge" hidden>0</span></button>
         <button role="tab" id="seg-courier" data-action="mview" data-v="courier" aria-selected="false">Repartidor <span class="badge" id="seg-kbadge" hidden>1</span></button>
       </div>
+      <button class="b-tour" data-action="tourStart">Ver recorrido guiado</button>
       <button class="ghost" id="reset" data-action="reset">Reiniciar demo</button>
     </div>
   </header>
@@ -358,6 +378,17 @@ h1, h2, h3 { margin: 0; text-wrap: balance; }
       </div>
     </section>
   </main>
+</div>
+
+<div class="tour" id="tour" role="dialog" aria-labelledby="tour-title" hidden>
+  <div class="tour-step"><span id="tour-app"></span><span id="tour-count"></span></div>
+  <h2 id="tour-title"></h2>
+  <p id="tour-text"></p>
+  <div class="tour-prog" aria-hidden="true"><i id="tour-prog"></i></div>
+  <div class="tour-btns">
+    <button class="ghost" data-action="tourExit" id="tour-exit">Salir</button>
+    <button class="b-pri" data-action="tourNext" id="tour-next">Siguiente</button>
+  </div>
 </div>
 
 <script>
@@ -866,6 +897,92 @@ h1, h2, h3 { margin: 0; text-wrap: balance; }
     document.getElementById('seg-courier').setAttribute('aria-selected', state.mview === 'courier');
     document.getElementById('seg-kbadge').hidden = !pendingOffer();
     freshIds = {};
+    applyTour();
+  }
+
+  /* ---------- Guided tour ---------- */
+  var tour = { i: -1, order: null, scroll: false };
+  var APP_NAMES = { client: 'App del cliente', resto: 'Panel del restaurante', courier: 'App del repartidor' };
+  function tourOrder() { return orderById(tour.order); }
+  var TOUR = [
+    { title: 'Bienvenido a Antojo', text: 'En este recorrido verás un pedido completo pasar por las tres apps: cliente, restaurante y repartidor. Cada vez que toques Siguiente, la demo hará el paso por ti. Al empezar, la demo se reinicia.', next: 'Empezar' },
+    { app: 'client', target: '#client .chips', title: 'El cliente explora', text: 'En el inicio busca comida, filtra por categoría y ve los restaurantes cercanos con tiempo de entrega, costo de envío y calificación.',
+      before: function () { var mv = state.mview; state = freshState(); state.mview = mv; state.incomingDone = true; scrollMemo = {}; } },
+    { app: 'client', target: '#client .sheet', title: 'Entra a un restaurante', text: 'Abrimos Taquería El Fogón. Cada platillo muestra precio y descripción. La quesadilla de flor está agotada, por eso aparece en gris y no se puede pedir.',
+      before: function () { actions.openRest({ id: LIVE }); } },
+    { app: 'client', target: '#client .bar-bottom', title: 'Arma el pedido', text: 'Agregamos 3 tacos al pastor y una horchata. La barra de abajo muestra cuántos artículos llevas y el subtotal.',
+      before: function () { actions.inc({ id: 'f1' }); actions.inc({ id: 'f1' }); actions.inc({ id: 'f1' }); actions.inc({ id: 'f6' }); } },
+    { app: 'client', target: '#client .tips', title: 'Revisa el carrito', text: 'En el carrito el cliente ajusta cantidades, elige la propina para el repartidor y ve el total con envío y tarifa de servicio.',
+      before: function () { actions.go({ v: 'cart' }); } },
+    { app: 'client', target: '#client .track', title: 'Hace el pedido', text: 'El pedido se envía y el cliente pasa a la pantalla de seguimiento. Por ahora espera a que el restaurante lo acepte.',
+      before: function () { actions.place(); tour.order = state.trackId; } },
+    { app: 'resto', target: '#resto .lane.new', title: 'El restaurante recibe el pedido', text: 'El pedido aparece en Nuevos con lo que pidió el cliente. El restaurante elige cuánto tarda en prepararlo y lo acepta o lo rechaza.',
+      before: function () { state.restTab = 'pedidos'; } },
+    { app: 'resto', target: '#resto .kanban .lane:nth-child(2)', title: 'Lo acepta y empieza a cocinar', text: 'El pedido pasa a En preparación con un cronómetro. Al mismo tiempo, el cliente ya ve cuándo llega su comida.',
+      before: function () { actions.accept({ id: tour.order }); } },
+    { app: 'courier', target: '#courier .offer', title: 'Llega una oferta al repartidor', text: 'Luis ve cuánto gana, dónde recoge y dónde entrega. Si no acepta a tiempo, otro repartidor toma la entrega.',
+      before: function () { var o = tourOrder(); state.cOnline = true; if (o && o.offer !== 'pending' && !isApp(o)) { o.offer = 'pending'; o.offerAt = Date.now(); } } },
+    { app: 'courier', target: '#courier .c-pad', title: 'Acepta y va al restaurante', text: 'Luis aceptó la entrega y ya está en el mostrador. Mientras la comida no esté lista, espera. El restaurante y el cliente ven que ya llegó.',
+      before: function () { actions.cAccept({ id: tour.order }); actions.cArrive({ id: tour.order }); } },
+    { app: 'resto', target: '#resto .kanban .lane:nth-child(3)', title: 'La comida está lista', text: 'El restaurante toca Listo para recoger. El pedido pasa a Listos y al repartidor le llega el aviso.',
+      before: function () { state.restTab = 'pedidos'; actions.ready({ id: tour.order }); } },
+    { app: 'courier', target: '#courier .job-map', title: 'Recoge y sale a entregar', text: 'Luis revisa el pedido y lo recoge. En su mapa ve la ruta hasta el cliente.',
+      before: function () { actions.cPickup({ id: tour.order }); } },
+    { app: 'client', target: '#client .map', title: 'El cliente lo sigue en vivo', text: 'El cliente ve la moto avanzar en el mapa, el tiempo que falta y los datos del repartidor para escribirle o llamarle.',
+      before: function () { actions.track({ id: tour.order }); } },
+    { app: 'courier', target: '#courier .cv-earn', title: 'Entrega el pedido', text: 'Adelantamos el viaje. Luis llega, confirma la entrega y sus ganancias y entregas del día suben al instante.',
+      before: function () { var o = tourOrder(); if (o && o.status === 'en_camino') { o.pickedAt = Date.now() - TRAVEL - 10; o.arrivedFlag = true; actions.cDeliver({ id: o.id }); } } },
+    { app: 'client', target: '#client .track', title: 'El cliente recibe su comida', text: 'El seguimiento marca Entregado. En la pestaña Pedidos el cliente puede ver todos sus pedidos.',
+      before: function () { actions.track({ id: tour.order }); } },
+    { app: 'resto', target: '#resto .mtable', title: 'El restaurante controla su menú', text: 'Marcamos el taco de suadero como agotado. Con un toque se vuelve a activar cuando haya otra vez.',
+      before: function () { state.restTab = 'menu'; if (isAvail('f2')) actions.avail({ id: 'f2' }); } },
+    { app: 'client', target: '#client .sheet', title: 'El cambio se ve al instante', text: 'En la app del cliente el taco de suadero ya aparece como agotado y no se puede agregar al carrito.',
+      before: function () { actions.openRest({ id: LIVE }); } },
+    { app: 'resto', target: '#resto .kpis', title: 'Ventas del día', text: 'El restaurante ve sus ventas, número de pedidos, ticket promedio y lo que recibe después de la comisión. Ya incluye el pedido que acabas de hacer.',
+      before: function () { state.restTab = 'ventas'; } },
+    { app: 'resto', target: '#resto .switch', title: 'Abrir y cerrar el restaurante', text: 'Con este interruptor el restaurante deja de recibir pedidos, por ejemplo si se satura la cocina. Los clientes lo ven como Cerrado por ahora.',
+      before: function () { state.restTab = 'pedidos'; } },
+    { title: '¡Listo! Ya viste todo', text: 'Ese es el ciclo completo de Antojo. Ahora explora por tu cuenta: haz otro pedido, rechaza una entrega como repartidor o pide de otro restaurante. Puedes ver este recorrido otra vez desde el botón de arriba.', next: 'Terminar' }
+  ];
+  function tourGo(i) {
+    if (i >= TOUR.length) { tourEnd(); return; }
+    tour.i = i; tour.scroll = true;
+    var s = TOUR[i];
+    if (s.before) s.before();
+    if (s.app) state.mview = s.app;
+  }
+  function tourEnd() {
+    tour.i = -1;
+    try { localStorage.setItem('antojo-tour-seen', '1'); } catch (e) {}
+  }
+  function applyTour() {
+    document.querySelectorAll('.tour-focus').forEach(function (el) { el.classList.remove('tour-focus'); });
+    document.querySelectorAll('.tour-app').forEach(function (el) { el.classList.remove('tour-app'); });
+    var card = document.getElementById('tour');
+    document.body.classList.toggle('touring', tour.i >= 0);
+    if (tour.i < 0) { card.hidden = true; return; }
+    var s = TOUR[tour.i];
+    card.hidden = false;
+    document.getElementById('tour-app').textContent = s.app ? APP_NAMES[s.app] : 'Recorrido guiado';
+    document.getElementById('tour-count').textContent = (tour.i + 1) + ' de ' + TOUR.length;
+    document.getElementById('tour-title').textContent = s.title;
+    document.getElementById('tour-text').textContent = s.text;
+    document.getElementById('tour-prog').style.width = ((tour.i + 1) / TOUR.length * 100) + '%';
+    document.getElementById('tour-next').textContent = s.next || 'Siguiente';
+    document.getElementById('tour-exit').hidden = tour.i === TOUR.length - 1;
+    if (!s.app) return;
+    var col = document.querySelector('.col-' + s.app);
+    if (col) col.classList.add('tour-app');
+    var el = document.querySelector(s.target);
+    if (el) el.classList.add('tour-focus');
+    if (tour.scroll) {
+      tour.scroll = false;
+      var target = el || col;
+      setTimeout(function () {
+        var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        try { target.scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' }); } catch (e) {}
+      }, 60);
+    }
   }
   function updateLive() {
     document.querySelectorAll('[data-live]').forEach(function (el) {
@@ -905,7 +1022,7 @@ h1, h2, h3 { margin: 0; text-wrap: balance; }
     });
     // Delivery offers for the courier app
     var offer = pendingOffer();
-    if (offer && (now - offer.offerAt > OFFER_MS || !state.cOnline)) {
+    if (offer && tour.i < 0 && (now - offer.offerAt > OFFER_MS || !state.cOnline)) {
       offer.offer = 'declined'; changed = true;
       toast('courier', 'La oferta #' + offer.id + ' expiró. Otro repartidor la tomará.');
     } else if (!offer && state.cOnline && !activeJob()) {
@@ -993,6 +1110,9 @@ h1, h2, h3 { margin: 0; text-wrap: balance; }
       if (isApp(o)) toast('courier', 'El pedido #' + o.id + ' está listo para recoger');
       if (o.mine) toast('client', 'Tu pedido está listo. ' + (isApp(o) || o.offer !== 'pending' ? o.courier + ' va por él.' : 'Buscando repartidor.'));
     },
+    tourStart: function () { tour.i = -1; tourGo(0); },
+    tourNext: function () { tourGo(tour.i + 1); },
+    tourExit: function () { tourEnd(); },
     cToggle: function () {
       if (activeJob()) return;
       state.cOnline = !state.cOnline;
@@ -1067,6 +1187,9 @@ h1, h2, h3 { margin: 0; text-wrap: balance; }
     }
   });
 
+  var seen = false;
+  try { seen = localStorage.getItem('antojo-tour-seen') === '1'; } catch (e) {}
+  if (!seen) tourGo(0);
   render();
 })();
 </script>
