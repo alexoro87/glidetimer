@@ -62,14 +62,14 @@ h1, h2, h3 { margin: 0; text-wrap: balance; }
 .seg button[aria-selected="true"] { background: var(--chip); color: var(--on-chip); }
 .seg .badge { background: var(--accent); color: var(--on-accent); border-radius: 999px; font-size: 11px; min-width: 18px; height: 18px; padding: 0 5px; display: inline-grid; place-items: center; }
 
-.stage { display: flex; gap: 28px; align-items: flex-start; }
+.stage { display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-start; }
 .col { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
-.col-client { flex: none; }
-.col-resto { flex: 1; }
+.col-client, .col-courier { flex: none; }
+.col-resto { flex: 1 1 640px; }
 .col-label { font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
 
 .phone { position: relative; width: 390px; height: 800px; border-radius: 40px; border: 10px solid var(--frame); background: var(--surface-2); overflow: hidden; box-shadow: var(--shadow); }
-.tablet { position: relative; height: 800px; border-radius: 22px; border: 1px solid var(--line); background: var(--surface-2); overflow: hidden; box-shadow: var(--shadow); }
+.tablet { container-type: inline-size; position: relative; height: 800px; border-radius: 22px; border: 1px solid var(--line); background: var(--surface-2); overflow: hidden; box-shadow: var(--shadow); }
 .app, .panel { height: 100%; display: flex; flex-direction: column; }
 .scr { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
 
@@ -257,15 +257,54 @@ h1, h2, h3 { margin: 0; text-wrap: balance; }
 .hours { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 8px; font-size: 11px; color: var(--muted); text-align: center; }
 .note { font-size: 12px; color: var(--muted); }
 
+/* ---------- Courier app ---------- */
+.cv-head { background: var(--side); color: #FFFFFF; padding: 18px 18px 20px; display: flex; flex-direction: column; gap: 14px; }
+.cv-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.cv-hi { font-family: var(--display); font-weight: 800; font-size: 24px; }
+.cv-sub { font-size: 12px; color: var(--side-muted); }
+.cv-head .switch { background: var(--side-active); border-color: transparent; color: #FFFFFF; height: 40px; padding: 0 12px; }
+.cv-earn { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.cv-earn div { background: var(--side-active); border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; gap: 2px; }
+.cv-earn span { font-size: 11px; color: var(--side-muted); text-transform: uppercase; letter-spacing: 0.06em; }
+.cv-earn b { font-family: var(--display); font-size: 22px; font-weight: 800; }
+.offer { background: var(--surface); border: 2px solid var(--accent); border-radius: 18px; padding: 16px; display: flex; flex-direction: column; gap: 12px; animation: tin .3s ease-out; }
+.offer .pay { font-family: var(--display); font-weight: 800; font-size: 34px; line-height: 1; }
+.offer .btns .b-pri { flex: 1; height: 48px; font-size: 15px; }
+.offer .btns .b-sec { height: 48px; }
+.legs { display: flex; flex-direction: column; gap: 12px; }
+.leg { display: flex; gap: 10px; align-items: flex-start; }
+.leg i { flex: none; width: 12px; height: 12px; border-radius: 50%; margin-top: 4px; background: var(--ink); }
+.leg.to i { background: var(--ok); }
+.leg small { display: block; color: var(--muted); font-size: 12px; }
+.timer { height: 6px; border-radius: 3px; background: var(--line-2); overflow: hidden; }
+.timer i { display: block; height: 100%; background: var(--accent); transition: width .5s linear; }
+.idle { display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; padding: 22px 12px; color: var(--muted); }
+.idle b { color: var(--ink); font-size: 16px; }
+.radar { width: 72px; height: 72px; border-radius: 50%; background: var(--ok-soft); display: grid; place-items: center; }
+.radar span { width: 18px; height: 18px; border-radius: 50%; background: var(--ok); animation: pulse 1.4s infinite; }
+.radar.off { background: var(--line-2); }
+.radar.off span { background: var(--track); animation: none; }
+.job-map { height: 220px; border-radius: 16px; overflow: hidden; flex: none; }
+.job-map svg { display: block; width: 100%; height: 100%; }
+.job-title { font-family: var(--display); font-weight: 800; font-size: 24px; letter-spacing: -0.01em; }
+.legsteps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.legsteps div { display: flex; flex-direction: column; gap: 6px; font-size: 12px; color: var(--muted); }
+.legsteps i { display: block; height: 6px; border-radius: 3px; background: var(--line); }
+.legsteps .done i { background: var(--ok); }
+.legsteps .now { color: var(--ink); font-weight: 600; }
+.legsteps .now i { background: var(--accent); }
+
 @media (max-width: 1080px) {
   .seg { display: flex; }
   .stage { display: block; }
-  .stage[data-mview="client"] .col-resto, .stage[data-mview="resto"] .col-client { display: none; }
-  .col-client { align-items: center; }
+  .stage[data-mview="client"] .col-resto, .stage[data-mview="client"] .col-courier,
+  .stage[data-mview="resto"] .col-client, .stage[data-mview="resto"] .col-courier,
+  .stage[data-mview="courier"] .col-client, .stage[data-mview="courier"] .col-resto { display: none; }
+  .col-client, .col-courier { align-items: center; }
   .phone { width: 100%; max-width: 400px; height: min(800px, calc(100dvh - 170px)); min-height: 620px; }
   .tablet { height: min(800px, calc(100dvh - 170px)); min-height: 620px; }
 }
-@media (max-width: 760px) {
+@container (max-width: 760px) {
   .r-shell { flex-direction: column; }
   .r-side { width: auto; flex-direction: row; align-items: center; padding: 8px; gap: 4px; overflow-x: auto; }
   .r-brand { display: none; }
@@ -285,11 +324,12 @@ h1, h2, h3 { margin: 0; text-wrap: balance; }
 <div class="page">
   <header class="top">
     <div class="brand"><span class="logo">Antojo</span><span class="tag">Demo</span></div>
-    <p class="lede">Pide comida como cliente y atiende el pedido como restaurante. Los dos lados están conectados: lo que hagas en uno aparece en el otro. Restaurantes, precios y ventas son de ejemplo.</p>
+    <p class="lede">Pide comida como cliente, atiende el pedido como restaurante y entrégalo como repartidor. Las tres apps están conectadas: lo que hagas en una aparece en las otras. Restaurantes, precios y ganancias son de ejemplo.</p>
     <div class="top-actions">
       <div class="seg" role="tablist" aria-label="Vista">
         <button role="tab" id="seg-client" data-action="mview" data-v="client" aria-selected="true">Cliente</button>
         <button role="tab" id="seg-resto" data-action="mview" data-v="resto" aria-selected="false">Restaurante <span class="badge" id="seg-badge" hidden>0</span></button>
+        <button role="tab" id="seg-courier" data-action="mview" data-v="courier" aria-selected="false">Repartidor <span class="badge" id="seg-kbadge" hidden>1</span></button>
       </div>
       <button class="ghost" id="reset" data-action="reset">Reiniciar demo</button>
     </div>
@@ -301,6 +341,13 @@ h1, h2, h3 { margin: 0; text-wrap: balance; }
       <div class="phone">
         <div class="app" id="client"></div>
         <div class="toast-host" id="client-toasts" aria-live="polite"></div>
+      </div>
+    </section>
+    <section class="col col-courier" aria-label="App del repartidor">
+      <div class="col-label">App del repartidor · Luis M.</div>
+      <div class="phone">
+        <div class="app" id="courier"></div>
+        <div class="toast-host" id="courier-toasts" aria-live="polite"></div>
       </div>
     </section>
     <section class="col col-resto" aria-label="Panel del restaurante">
@@ -324,7 +371,11 @@ h1, h2, h3 { margin: 0; text-wrap: balance; }
   var SERVICE = 15;
   var COMMISSION = 0.15;
   var LIVE = 'fogon';        // the restaurant whose panel is shown
-  var COURIERS = ['Luis M.', 'Carla R.', 'Iván T.', 'Sofía L.'];
+  var COURIERS = ['Carla R.', 'Iván T.', 'Sofía L.', 'Beto C.'];   // automatic couriers
+  var APP_COURIER = 'Luis M.';   // the courier whose app is shown
+  var OFFER_MS = 25000;          // a delivery offer expires after this
+  var BASE_FEE = 35;             // courier's base pay per delivery
+  var BASE_EARN = 420, BASE_DONE = 6;   // example earnings from earlier today
 
   var RESTS = [
     { id: 'fogon', name: 'Taquería El Fogón', cat: 'Tacos', meta: 'Tacos · Antojitos', fee: 25, time: '20–30 min', rating: '4.8', reviews: '1,240', dist: '1.2 km', color: '#B9431F', photo: 'trompo de pastor' },
@@ -388,17 +439,17 @@ h1, h2, h3 { margin: 0; text-wrap: balance; }
   function restById(id) { for (var i = 0; i < RESTS.length; i++) if (RESTS[i].id === id) return RESTS[i]; }
 
   /* ---------- State ---------- */
-  var KEY = 'antojo-demo-v1';
+  var KEY = 'antojo-demo-v2';
   function freshState() {
     var now = Date.now();
     return {
       screen: 'home', restId: null, trackId: null, cat: 'Todos', search: '',
       cart: { restId: null, items: {} }, tip: 20,
       counter: 4821, avail: { f5: false }, open: true, restTab: 'pedidos', mview: 'client',
-      startedAt: now, incomingDone: false,
+      startedAt: now, incomingDone: false, cOnline: true, cEarned: 0, cDone: 0,
       orders: [
-        { id: 'A-4818', restId: LIVE, customer: 'Marta G.', address: 'Calle Londres 18', items: [{ id: 'f1', qty: 6 }, { id: 'f2', qty: 2 }], tip: 10, status: 'preparando', createdAt: now - 6 * MIN, acceptedAt: now - 5 * MIN, prepMin: 15, courier: 'Carla R.', mine: false },
-        { id: 'A-4815', restId: LIVE, customer: 'Diego S.', address: 'Río Lerma 77', items: [{ id: 'f2', qty: 3 }, { id: 'f6', qty: 1 }], tip: 20, status: 'listo', createdAt: now - 20 * MIN, acceptedAt: now - 19 * MIN, prepMin: 15, readyAt: now - 1000, courier: 'Iván T.', mine: false }
+        { id: 'A-4818', restId: LIVE, customer: 'Marta G.', address: 'Calle Londres 18', items: [{ id: 'f1', qty: 6 }, { id: 'f2', qty: 2 }], tip: 10, status: 'preparando', createdAt: now - 6 * MIN, acceptedAt: now - 5 * MIN, prepMin: 15, courier: 'Carla R.', offer: 'declined', mine: false },
+        { id: 'A-4815', restId: LIVE, customer: 'Diego S.', address: 'Río Lerma 77', items: [{ id: 'f2', qty: 3 }, { id: 'f6', qty: 1 }], tip: 20, status: 'listo', createdAt: now - 20 * MIN, acceptedAt: now - 19 * MIN, prepMin: 15, readyAt: now - 1000, courier: 'Iván T.', offer: 'declined', mine: false }
       ]
     };
   }
@@ -430,6 +481,28 @@ h1, h2, h3 { margin: 0; text-wrap: balance; }
   var STATUS = { nuevo: 'Esperando al restaurante', preparando: 'Preparando', listo: 'Listo, esperando repartidor', en_camino: 'En camino', entregado: 'Entregado', rechazado: 'Rechazado' };
   function statusClass(s) { return s === 'entregado' ? 'good' : (s === 'rechazado' ? '' : 'hot'); }
 
+  function isApp(o) { return o.courierMode === 'app'; }
+  function pendingOffer() { return state.orders.filter(function (o) { return o.offer === 'pending'; })[0]; }
+  function activeJob() { return state.orders.filter(function (o) { return isApp(o) && o.status !== 'entregado'; })[0]; }
+  function arrived(o) { return o.status === 'en_camino' && Date.now() - o.pickedAt >= TRAVEL; }
+  function payout(o) { return BASE_FEE + o.tip; }
+  function offerPct(o) { return Math.max(0, 100 - (Date.now() - o.offerAt) / OFFER_MS * 100); }
+  function courierGoText(o) {
+    if (arrived(o)) return 'Llegaste al domicilio';
+    return 'Entrega en ' + Math.max(1, Math.ceil((o.pickedAt + TRAVEL - Date.now()) / MIN)) + ' min';
+  }
+  function courierNote(o) {
+    if (o.status === 'entregado') return 'Entregó tu pedido';
+    if (o.status === 'en_camino') return arrived(o) ? 'Está afuera con tu pedido' : 'Moto · placa 7GHK-21';
+    if (isApp(o)) return o.cStage === 'at_rest' ? 'Espera tu pedido en el restaurante' : 'Va al restaurante por tu pedido';
+    return 'Va por tu pedido al restaurante';
+  }
+  function restoCourierHint(o) {
+    if (o.offer === 'pending') return 'Buscando repartidor…';
+    if (isApp(o)) return o.cStage === 'at_rest' ? APP_COURIER + ' está en el mostrador' : APP_COURIER + ' va en camino al restaurante';
+    if (o.status === 'listo') return o.courier + ' llega por el pedido en unos segundos';
+    return '';
+  }
   function prepRemaining(o) { return Math.max(0, Math.ceil((o.acceptedAt + o.prepMin * MIN - Date.now()) / MIN)); }
   function prepPct(o) { return Math.min(100, Math.max(0, (Date.now() - o.acceptedAt) / (o.prepMin * MIN) * 100)); }
   function prepText(o) { var r = prepRemaining(o); return r > 0 ? 'Faltan ' + r + ' min' : 'Tiempo cumplido'; }
@@ -439,13 +512,14 @@ h1, h2, h3 { margin: 0; text-wrap: balance; }
       case 'nuevo': return 'Esperando confirmación';
       case 'preparando': m = prepRemaining(o) + 14; return 'Llega en ' + m + '–' + (m + 5) + ' min';
       case 'listo': return 'Llega en 13–18 min';
-      case 'en_camino': m = Math.max(1, Math.ceil((o.pickedAt + TRAVEL - Date.now()) / MIN)); return 'Llega en ' + m + ' min';
+      case 'en_camino': if (arrived(o)) return 'Tu repartidor llegó'; m = Math.max(1, Math.ceil((o.pickedAt + TRAVEL - Date.now()) / MIN)); return 'Llega en ' + m + ' min';
       case 'entregado': return '¡Llegó tu pedido!';
       default: return 'Pedido rechazado';
     }
   }
   var ROUTE = [[50, 205], [50, 135], [210, 135], [210, 55], [312, 55]];
   function courierPoint(o) {
+    if (isApp(o) && o.cStage === 'to_rest') return { x: 130, y: 242 };
     var p = o.status === 'en_camino' ? Math.min(1, (Date.now() - o.pickedAt) / TRAVEL) : (o.status === 'entregado' ? 1 : 0);
     var segs = [], total = 0, i;
     for (i = 1; i < ROUTE.length; i++) { var d = Math.abs(ROUTE[i][0] - ROUTE[i - 1][0]) + Math.abs(ROUTE[i][1] - ROUTE[i - 1][1]); segs.push(d); total += d; }
@@ -584,7 +658,7 @@ h1, h2, h3 { margin: 0; text-wrap: balance; }
   }
   function mapSvg(o) {
     var p = courierPoint(o);
-    var showCourier = ['listo', 'en_camino', 'entregado'].indexOf(o.status) >= 0;
+    var showCourier = isApp(o) || ['listo', 'en_camino', 'entregado'].indexOf(o.status) >= 0;
     return '<svg viewBox="0 0 360 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' +
       '<rect class="m-bg" x="0" y="0" width="360" height="300"/>' +
       '<rect class="m-st" x="0" y="48" width="360" height="14"/><rect class="m-st" x="0" y="128" width="360" height="14"/><rect class="m-st" x="0" y="236" width="360" height="12"/>' +
@@ -611,7 +685,7 @@ h1, h2, h3 { margin: 0; text-wrap: balance; }
       '<div class="track"><div><div class="eyebrow">Pedido #' + o.id + ' · ' + STATUS[o.status] + '</div><h1 data-live="eta:' + o.id + '">' + etaText(o) + '</h1></div>' +
       '<div class="steps">' + names.map(function (n, i) { return '<div class="' + (i <= idx ? 'done' : '') + (i === idx ? ' now' : '') + '"><i></i>' + n + '</div>'; }).join('') + '</div>' +
       (o.status === 'nuevo' ? '<div class="hint">' + r.name + ' está revisando tu pedido.' + (r.id === LIVE ? ' Acéptalo en el panel del restaurante.' : '') + '</div>' : '') +
-      (idx >= 1 && o.status !== 'preparando' ? '<div class="box courier"><span class="avatar">' + o.courier.charAt(0) + '</span><div class="grow" style="flex:1;min-width:0"><b>' + o.courier + ' · ★ 4.9</b><br><small class="rmeta">' + (o.status === 'listo' ? 'Va por tu pedido al restaurante' : o.status === 'entregado' ? 'Entregó tu pedido' : 'Moto · placa 7GHK-21') + '</small></div>' +
+      (idx >= 1 && (isApp(o) || o.status !== 'preparando') ? '<div class="box courier"><span class="avatar">' + o.courier.charAt(0) + '</span><div class="grow" style="flex:1;min-width:0"><b>' + o.courier + ' · ★ 4.9</b><br><small class="rmeta">' + courierNote(o) + '</small></div>' +
         '<span class="round" style="background:var(--line-2)" aria-hidden="true">' + ic(I.chat) + '</span><span class="round" style="background:var(--line-2)" aria-hidden="true">' + ic(I.phone) + '</span></div>' : '') +
       '<div class="box">' + o.items.map(function (l) { return '<div class="line"><span class="grow">' + l.qty + ' × ' + ITEMS[l.id].name + '</span><span class="amt num">' + money(ITEMS[l.id].price * l.qty) + '</span></div>'; }).join('') +
       '<div class="line"><b class="grow">Total pagado</b><b class="amt num">' + money(t.total) + '</b></div></div>' +
@@ -664,10 +738,10 @@ h1, h2, h3 { margin: 0; text-wrap: balance; }
         return card(o, '<div class="prep" role="group" aria-label="Tiempo de preparación">' + [10, 15, 20].map(function (m) { return '<button data-action="prep" data-id="' + o.id + '" data-v="' + m + '" aria-pressed="' + (pick === m) + '">' + m + ' min</button>'; }).join('') + '</div>' + confirm);
       }).join('') : '<p class="lane-empty">Sin pedidos nuevos. Pide algo de Taquería El Fogón en la app del cliente.</p>') + '</section>' +
       '<section class="lane"><h2>En preparación · ' + prep.length + '</h2>' + (prep.length ? prep.map(function (o) {
-        return card(o, '<div class="hd"><b data-live="prep:' + o.id + '">' + prepText(o) + '</b><span class="when">de ' + o.prepMin + ' min</span></div><div class="meter"><i data-live="prepbar:' + o.id + '" style="width:' + prepPct(o) + '%"></i></div><button class="b-ok" data-action="ready" data-id="' + o.id + '">Listo para recoger</button>');
+        return card(o, '<div class="hd"><b data-live="prep:' + o.id + '">' + prepText(o) + '</b><span class="when">de ' + o.prepMin + ' min</span></div><div class="meter"><i data-live="prepbar:' + o.id + '" style="width:' + prepPct(o) + '%"></i></div>' + (restoCourierHint(o) ? '<span class="hint">' + restoCourierHint(o) + '</span>' : '') + '<button class="b-ok" data-action="ready" data-id="' + o.id + '">Listo para recoger</button>');
       }).join('') : '<p class="lane-empty">Nada en la cocina por ahora.</p>') + '</section>' +
       '<section class="lane"><h2>Listos para recoger · ' + listo.length + '</h2>' + (listo.length ? listo.map(function (o) {
-        return card(o, '<span class="hint">' + o.courier + ' llega por el pedido en unos segundos</span>');
+        return card(o, '<span class="hint">' + restoCourierHint(o) + '</span>');
       }).join('') : '<p class="lane-empty">Los pedidos listos esperan aquí al repartidor.</p>') + '</section>';
     return head('Pedidos', today(), openSwitch()) + '<div class="kanban">' + lanes + '</div>' +
       (done.length ? '<h2 class="h2">Entregados y en camino hoy</h2><div class="box done-list">' + done.map(function (o) {
@@ -708,6 +782,70 @@ h1, h2, h3 { margin: 0; text-wrap: balance; }
       }).join('') + '</div></div>';
   }
 
+  /* ---------- Courier view ---------- */
+  function courierView() {
+    var job = activeJob(), offer = pendingOffer(), body, bar = '';
+    if (job) { var jv = jobView(job); body = jv[0]; bar = jv[1]; }
+    else if (offer) body = offerView(offer);
+    else body = idleView();
+    return '<div class="scr" data-scroll="k-main">' +
+      '<div class="cv-head"><div class="cv-top"><div><div class="cv-hi">Hola, Luis</div><div class="cv-sub">Moto · placa 7GHK-21 · Zona Juárez</div></div>' +
+      '<button class="switch" data-action="cToggle" aria-pressed="' + state.cOnline + '"' + (job ? ' disabled' : '') + '><span class="knob"></span>' + (state.cOnline ? 'Conectado' : 'Desconectado') + '</button></div>' +
+      '<div class="cv-earn num"><div><span>Ganancias hoy</span><b>' + money(BASE_EARN + state.cEarned) + '</b></div><div><span>Entregas hoy</span><b>' + (BASE_DONE + state.cDone) + '</b></div></div></div>' +
+      '<div class="c-pad">' + body + '</div></div>' + bar;
+  }
+  function legs(o) {
+    var r = restById(o.restId);
+    return '<div class="legs"><div class="leg"><i></i><div><b>Recoger en ' + r.name + '</b><small>' + r.dist + ' de ti · Col. Juárez</small></div></div>' +
+      '<div class="leg to"><i></i><div><b>Entregar a ' + esc(o.customer) + '</b><small>' + esc(o.address) + ' · 2.4 km del restaurante</small></div></div></div>';
+  }
+  function offerView(o) {
+    return '<div class="offer num"><div class="eyebrow">Nueva entrega · #' + o.id + '</div>' +
+      '<div><div class="pay">Ganas ' + money(payout(o)) + '</div><small class="rmeta">Tarifa ' + money(BASE_FEE) + ' + propina ' + money(o.tip) + ' · ' + itemCount(o) + ' artículos</small></div>' +
+      legs(o) +
+      '<div class="timer" aria-hidden="true"><i data-live="offer:' + o.id + '" style="width:' + offerPct(o) + '%"></i></div>' +
+      '<div class="btns"><button class="b-sec" data-action="cDecline" data-id="' + o.id + '">Rechazar</button><button class="b-pri" data-action="cAccept" data-id="' + o.id + '">Aceptar entrega</button></div></div>';
+  }
+  function idleView() {
+    var done = state.orders.filter(function (o) { return isApp(o) && o.status === 'entregado'; }).slice().reverse();
+    var top = state.cOnline
+      ? '<div class="idle"><span class="radar"><span></span></span><b>Buscando entregas cerca de ti</b><span>Cuando un restaurante acepte un pedido, la oferta te llega aquí.</span></div>'
+      : '<div class="idle"><span class="radar off"><span></span></span><b>Estás desconectado</b><span>Conéctate para empezar a recibir entregas.</span></div>';
+    return top + (done.length ? '<h2 class="h2">Tus entregas en esta demo</h2><div class="box">' + done.map(function (o) {
+      return '<div class="orow num"><span style="flex:1;min-width:0"><b>' + restById(o.restId).name + '</b><br><small class="rmeta">#' + o.id + ' · ' + esc(o.customer) + '</small></span><b>+' + money(payout(o)) + '</b></div>';
+    }).join('') + '</div>' : '');
+  }
+  function jobView(o) {
+    var r = restById(o.restId), title, sub = '', bar;
+    var picked = o.status === 'en_camino';
+    if (o.cStage === 'to_rest') {
+      title = 'Ve a ' + r.name;
+      sub = 'El restaurante ' + (o.status === 'listo' ? 'ya tiene listo el pedido.' : 'está preparando el pedido.');
+      bar = '<button class="cta" data-action="cArrive" data-id="' + o.id + '">Llegué al restaurante</button>';
+    } else if (o.cStage === 'at_rest') {
+      if (o.status === 'listo') {
+        title = 'El pedido está listo';
+        sub = 'Revisa que esté completo antes de salir:</p><div class="box">' + o.items.map(function (l) { return '<div class="line"><span class="grow">' + l.qty + ' × ' + ITEMS[l.id].name + '</span></div>'; }).join('') + '</div><p style="margin:0">';
+        bar = '<button class="cta" data-action="cPickup" data-id="' + o.id + '">Recoger pedido</button>';
+      } else {
+        title = 'Esperando al restaurante';
+        sub = 'Tiempo estimado: <b data-live="prep:' + o.id + '">' + prepText(o) + '</b>';
+        bar = '<button class="cta" disabled>El restaurante aún prepara el pedido</button>';
+      }
+    } else {
+      title = '<span data-live="kgo:' + o.id + '">' + courierGoText(o) + '</span>';
+      sub = 'Entrega a ' + esc(o.customer) + ' en ' + esc(o.address) + '.' + (o.mine ? ' Nota del cliente: dejar en recepción.' : '');
+      bar = arrived(o)
+        ? '<button class="cta" data-action="cDeliver" data-id="' + o.id + '">Confirmar entrega · +' + money(payout(o)) + '</button>'
+        : '<button class="cta" disabled>En camino al cliente…</button>';
+    }
+    var body = '<div class="legsteps"><div class="' + (picked ? 'done' : 'now') + '"><i></i>Recoger</div><div class="' + (picked ? 'now' : '') + '"><i></i>Entregar</div></div>' +
+      '<div><div class="eyebrow">Entrega #' + o.id + ' · Ganas ' + money(payout(o)) + '</div><h1 class="job-title">' + title + '</h1></div>' +
+      '<p style="margin:0" class="rmeta">' + sub + '</p>' +
+      '<div class="job-map">' + mapSvg(o) + '</div>' + legs(o);
+    return [body, '<div class="bar-bottom">' + bar + '</div>'];
+  }
+
   /* ---------- Render ---------- */
   function render() {
     var ae = document.activeElement, fid = ae && ae.id, sel = null;
@@ -715,6 +853,7 @@ h1, h2, h3 { margin: 0; text-wrap: balance; }
     document.querySelectorAll('[data-scroll]').forEach(function (el) { scrollMemo[el.dataset.scroll] = el.scrollTop; });
     document.getElementById('client').innerHTML = clientView();
     document.getElementById('resto').innerHTML = restoView();
+    document.getElementById('courier').innerHTML = courierView();
     document.querySelectorAll('[data-scroll]').forEach(function (el) { el.scrollTop = scrollMemo[el.dataset.scroll] || 0; });
     if (fid === 'q') { var q = document.getElementById('q'); if (q) { q.focus(); if (sel) try { q.setSelectionRange(sel[0], sel[1]); } catch (e) {} } }
     var nNew = liveOrders().filter(function (o) { return o.status === 'nuevo'; }).length;
@@ -724,6 +863,8 @@ h1, h2, h3 { margin: 0; text-wrap: balance; }
     stage.dataset.mview = state.mview;
     document.getElementById('seg-client').setAttribute('aria-selected', state.mview === 'client');
     document.getElementById('seg-resto').setAttribute('aria-selected', state.mview === 'resto');
+    document.getElementById('seg-courier').setAttribute('aria-selected', state.mview === 'courier');
+    document.getElementById('seg-kbadge').hidden = !pendingOffer();
     freshIds = {};
   }
   function updateLive() {
@@ -733,6 +874,8 @@ h1, h2, h3 { margin: 0; text-wrap: balance; }
       if (parts[0] === 'eta') el.textContent = etaText(o);
       else if (parts[0] === 'prep') el.textContent = prepText(o);
       else if (parts[0] === 'prepbar') el.style.width = prepPct(o) + '%';
+      else if (parts[0] === 'offer') el.style.width = offerPct(o) + '%';
+      else if (parts[0] === 'kgo') el.textContent = courierGoText(o);
       else if (parts[0] === 'dot') { var p = courierPoint(o); el.setAttribute('transform', 'translate(' + p.x + ' ' + p.y + ')'); }
     });
   }
@@ -747,15 +890,31 @@ h1, h2, h3 { margin: 0; text-wrap: balance; }
         if (o.mine) toast('client', r.name + ' aceptó tu pedido');
       } else if (!live && o.status === 'preparando' && now - o.acceptedAt > 9000) {
         o.status = 'listo'; o.readyAt = now; changed = true;
-      } else if (o.status === 'listo' && now - o.readyAt > PICKUP) {
+      } else if (o.status === 'listo' && !isApp(o) && o.offer !== 'pending' && now - o.readyAt > PICKUP) {
         o.status = 'en_camino'; o.pickedAt = now; changed = true;
         if (o.mine) toast('client', o.courier + ' recogió tu pedido y va en camino');
         if (live) toast('resto', o.courier + ' recogió el pedido #' + o.id);
-      } else if (o.status === 'en_camino' && now - o.pickedAt > TRAVEL) {
+      } else if (o.status === 'en_camino' && isApp(o) && !o.arrivedFlag && arrived(o)) {
+        o.arrivedFlag = true; changed = true;
+        toast('courier', 'Llegaste. Entrega el pedido y confírmalo.');
+        if (o.mine) toast('client', APP_COURIER + ' llegó con tu pedido');
+      } else if (o.status === 'en_camino' && !isApp(o) && now - o.pickedAt > TRAVEL) {
         o.status = 'entregado'; o.deliveredAt = now; changed = true;
         if (o.mine) toast('client', '¡Llegó tu pedido! Buen provecho');
       }
     });
+    // Delivery offers for the courier app
+    var offer = pendingOffer();
+    if (offer && (now - offer.offerAt > OFFER_MS || !state.cOnline)) {
+      offer.offer = 'declined'; changed = true;
+      toast('courier', 'La oferta #' + offer.id + ' expiró. Otro repartidor la tomará.');
+    } else if (!offer && state.cOnline && !activeJob()) {
+      var cand = state.orders.filter(function (o) { return o.status === 'preparando' && !o.offer; })[0];
+      if (cand) {
+        cand.offer = 'pending'; cand.offerAt = now; changed = true;
+        toast('courier', 'Nueva entrega: ganas ' + money(payout(cand)));
+      }
+    }
     if (!state.incomingDone && state.open && now - state.startedAt > 30000) {
       state.incomingDone = true; changed = true;
       var id = 'A-' + state.counter++;
@@ -831,7 +990,44 @@ h1, h2, h3 { margin: 0; text-wrap: balance; }
       var o = orderById(d.id); if (!o || o.status !== 'preparando') return;
       o.status = 'listo'; o.readyAt = Date.now();
       toast('resto', 'Pedido #' + o.id + ' listo. Avisamos a ' + o.courier + '.');
-      if (o.mine) toast('client', 'Tu pedido está listo. ' + o.courier + ' va por él.');
+      if (isApp(o)) toast('courier', 'El pedido #' + o.id + ' está listo para recoger');
+      if (o.mine) toast('client', 'Tu pedido está listo. ' + (isApp(o) || o.offer !== 'pending' ? o.courier + ' va por él.' : 'Buscando repartidor.'));
+    },
+    cToggle: function () {
+      if (activeJob()) return;
+      state.cOnline = !state.cOnline;
+      toast('courier', state.cOnline ? 'Estás conectado' : 'Te desconectaste');
+    },
+    cAccept: function (d) {
+      var o = orderById(d.id); if (!o || o.offer !== 'pending') return;
+      o.offer = 'accepted'; o.courierMode = 'app'; o.courier = APP_COURIER; o.cStage = 'to_rest';
+      toast('courier', 'Entrega aceptada. Ve a ' + restById(o.restId).name + '.');
+      if (o.restId === LIVE) toast('resto', APP_COURIER + ' va por el pedido #' + o.id);
+      if (o.mine) toast('client', APP_COURIER + ' será tu repartidor');
+    },
+    cDecline: function (d) {
+      var o = orderById(d.id); if (!o || o.offer !== 'pending') return;
+      o.offer = 'declined';
+      toast('courier', 'Rechazaste la entrega. Otro repartidor la tomará.');
+    },
+    cArrive: function (d) {
+      var o = orderById(d.id); if (!o || o.cStage !== 'to_rest') return;
+      o.cStage = 'at_rest';
+      if (o.restId === LIVE) toast('resto', APP_COURIER + ' llegó al mostrador por el #' + o.id);
+    },
+    cPickup: function (d) {
+      var o = orderById(d.id); if (!o || o.status !== 'listo' || !isApp(o)) return;
+      o.status = 'en_camino'; o.pickedAt = Date.now(); o.cStage = 'delivering';
+      toast('courier', 'Pedido recogido. Ve con ' + o.customer + '.');
+      if (o.restId === LIVE) toast('resto', APP_COURIER + ' recogió el pedido #' + o.id);
+      if (o.mine) toast('client', APP_COURIER + ' recogió tu pedido y va en camino');
+    },
+    cDeliver: function (d) {
+      var o = orderById(d.id); if (!o || !arrived(o) || !isApp(o)) return;
+      o.status = 'entregado'; o.deliveredAt = Date.now();
+      state.cEarned += payout(o); state.cDone += 1;
+      toast('courier', 'Entrega completada · +' + money(payout(o)));
+      if (o.mine) toast('client', '¡Llegó tu pedido! Buen provecho');
     },
     avail: function (d) {
       var it = ITEMS[d.id];
