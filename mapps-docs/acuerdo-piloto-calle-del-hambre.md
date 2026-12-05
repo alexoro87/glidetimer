@@ -1,11 +1,11 @@
 Este acuerdo explica cómo vamos a trabajar juntos MApps y La Calle del Hambre en una prueba piloto. La idea es sencilla: probar una app hecha a la medida y ver si le sirve al negocio. Si funciona, platicamos cómo seguir; si no, cada quien sigue su camino sin compromisos.
 
-## 1. Quiénes firmamos
+## 1. Quiénes participamos
 
 - **MApps**, representada por **Alejandro Orozco Amaya**.
 - **La Calle del Hambre**, representada por **Josué Ricardo Velasco Dávalos**.
 
-Cada uno confirma que puede firmar en nombre de quien representa.
+Cada uno confirma que puede aceptar este acuerdo en nombre de quien representa.
 
 ## 2. Qué vamos a hacer
 
@@ -52,7 +52,7 @@ Cosas extra, como cobros en línea o publicar la app en las tiendas de aplicacio
 
 ## 7. Si alguien quiere terminar antes
 
-Cualquiera de los dos puede terminar el piloto cuando quiera, sin dar razones y sin penalización. Solo hay que avisar por escrito con 5 días de anticipación; un correo a la persona de contacto es suficiente.
+Cualquiera de los dos puede terminar el piloto cuando quiera, sin dar razones y sin penalización. Solo hay que avisar por escrito con 5 días de anticipación; un correo o un WhatsApp a la persona de contacto es suficiente.
 
 Al terminar, por el motivo que sea, cada quien devuelve o borra la información del otro en un máximo de 15 días y lo confirma por escrito.
 
@@ -97,9 +97,11 @@ MApps le permite a La Calle del Hambre usar la App Piloto gratis mientras dure l
 2. **Cada quien por su lado.** Este acuerdo no crea una relación laboral ni una sociedad entre nosotros o nuestros equipos.
 3. **Es una versión de prueba.** La App Piloto se entrega tal como está y puede tener errores. No debe usarse para cobros reales.
 4. **Responsabilidad limitada.** Ninguno responde por ganancias perdidas o daños indirectos por el piloto, salvo que se rompa la confidencialidad o se haga mal uso de los datos personales.
-5. **Cambios.** Cualquier cambio a este acuerdo tiene que ir por escrito y aceptarlo los dos.
+5. **Cambios.** Cualquier cambio a este acuerdo tiene que ir por escrito y aceptarlo los dos; un WhatsApp de ambos cuenta.
 6. **Ley y tribunales.** Este acuerdo se rige por las leyes de México. Si hubiera un desacuerdo que no podamos resolver platicando, acudiremos a los tribunales del Estado de México y dejamos de lado cualquier otro fuero que nos pudiera corresponder.
 
-## 12. Firmas
+## 12. Cómo aceptamos este acuerdo
 
-Leído y entendido, firmamos este acuerdo en dos copias en [municipio], Estado de México, el [día] de [mes] de [año].
+No hace falta firmar. Cada quien acepta este acuerdo con un mensaje de WhatsApp al representante del otro, en la misma conversación donde se compartió este documento, diciendo que está de acuerdo. Por ejemplo: "Leí el Acuerdo de Prueba Piloto y estoy de acuerdo".
+
+Ese mensaje vale igual que una firma. El acuerdo empieza a correr desde que los dos hayamos enviado nuestro mensaje. Cada quien guarda la conversación y una copia de este documento como respaldo.
