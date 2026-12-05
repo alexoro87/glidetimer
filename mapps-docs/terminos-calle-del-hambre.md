@@ -23,8 +23,6 @@ La app es una prueba piloto para evaluar su viabilidad. Su uso es voluntario: si
 
 No recabamos datos personales sensibles, como salud, religión u origen étnico.
 
-Si la app acepta pagos con tarjeta, los datos de la tarjeta los recibe directamente el proveedor de pagos. Ni La Calle del Hambre ni MApps los guardan.
-
 La ubicación de los repartidores se registra solo mientras tienen una entrega en curso.
 
 Además, durante el piloto MApps recaba los procedimientos actuales con los que opera La Calle del Hambre: cómo toma pedidos, prepara, entrega y cobra, quién hace cada tarea y cuánto tarda. Esta información puede incluir nombres, funciones y horarios del personal.
@@ -56,7 +54,6 @@ Tus datos solo se comparten con quienes los necesitan para darte el servicio:
 | --- | --- | --- |
 | MApps (encargado) | Los datos de la sección 2 | Operar la app piloto |
 | Repartidores | Nombre, teléfono y dirección de entrega | Entregar tu pedido |
-| Proveedor de pagos | Datos del pago | Procesar el cobro |
 | Proveedor de hospedaje | Los datos que guarda la app | Almacenarlos de forma segura |
 
 Estos envíos no requieren tu consentimiento porque sirven para cumplir lo que pediste. No vendemos ni rentamos tus datos. Solo los entregaríamos a una autoridad si una ley o una orden judicial lo exige.
