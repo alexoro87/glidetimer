@@ -1,0 +1,31 @@
+MApps · Archivos del logo
+=========================
+
+Colores
+  Azul    #2F5BFF
+  Mango   #FFB020
+  Tinta   #172033
+  Niebla  #F4F6FB
+
+Tipografía
+  Nombre y títulos: Sora ExtraBold (gratis en Google Fonts)
+  Textos: Inter (gratis en Google Fonts)
+  En los SVG el nombre ya está convertido a trazos: no necesitas instalar la fuente.
+
+svg/  (vectoriales, para imprenta y web; se pueden agrandar sin perder calidad)
+  mapps-logo-horizontal.svg               Logo principal, fondos claros
+  mapps-logo-horizontal-fondo-oscuro.svg  Para fondos oscuros
+  mapps-logo-vertical.svg                 Ícono arriba, nombre abajo
+  mapps-icono.svg                         Solo el ícono
+  mapps-icono-blanco.svg                  Ícono para fondos oscuros o de color
+  mapps-icono-una-tinta.svg               Una sola tinta (sellos, grabados)
+  mapps-perfil-redes.svg                  Foto de perfil circular
+
+png/  (fondo transparente, listos para usar)
+  mapps-icono-1024 / 512                  App y tiendas
+  mapps-icono-192 / 180                   Ícono de web en celular (Android / iPhone)
+  mapps-icono-64 / 32, favicon.ico        Pestaña del navegador
+  mapps-perfil-redes-1080                 Instagram, Facebook, WhatsApp, TikTok
+  mapps-logo-horizontal-2000              Documentos, presentaciones, web
+  mapps-logo-horizontal-fondo-oscuro-2000
+  mapps-logo-vertical-1200
