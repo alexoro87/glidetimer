@@ -3,7 +3,8 @@ MApps · Archivos del logo
 
 Colores
   Azul    #2F5BFF
-  Mango   #FFB020
+  Mango   #FFB020   (ícono y fondos oscuros)
+  Mango texto #E08300   (la M del nombre sobre fondos claros)
   Tinta   #172033
   Niebla  #F4F6FB
 
