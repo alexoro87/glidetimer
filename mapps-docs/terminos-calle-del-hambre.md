@@ -27,6 +27,8 @@ Si la app acepta pagos con tarjeta, los datos de la tarjeta los recibe directame
 
 La ubicación de los repartidores se registra solo mientras tienen una entrega en curso.
 
+Además, durante el piloto MApps recaba los procedimientos actuales con los que opera La Calle del Hambre: cómo toma pedidos, prepara, entrega y cobra, quién hace cada tarea y cuánto tarda. Esta información puede incluir nombres, funciones y horarios del personal.
+
 ## 3. Para qué usamos tus datos
 
 **Finalidades necesarias** para que la app funcione:
@@ -37,6 +39,7 @@ La ubicación de los repartidores se registra solo mientras tienen una entrega e
 4. Cobrar los pedidos y emitir comprobantes cuando los pidas.
 5. Atender dudas, quejas y aclaraciones.
 6. Medir si la app funciona bien y decidir si se implementa después de la prueba piloto.
+7. Documentar y analizar los procedimientos actuales de operación de La Calle del Hambre para proponer mejoras en tiempos, organización y servicio.
 
 **Finalidades adicionales**, que no son necesarias para darte el servicio:
 
@@ -75,13 +78,7 @@ También puedes revocar tu consentimiento o limitar el uso de tus datos, por eje
 
 Si consideras que no se respetaron tus derechos, puedes acudir a la autoridad de protección de datos personales.
 
-## 6. Cookies y almacenamiento en tu dispositivo
-
-La app guarda en tu dispositivo tu sesión, tu carrito y tus preferencias para que no tengas que capturarlos cada vez. No usamos cookies de publicidad ni rastreamos tu actividad en otros sitios.
-
-Puedes borrar estos datos desde la configuración de tu navegador o teléfono; tendrás que volver a iniciar sesión.
-
-## 7. Cuánto tiempo guardamos tus datos
+## 6. Cuánto tiempo guardamos tus datos
 
 Guardamos tus datos mientras dure la prueba piloto y el tiempo necesario para atender aclaraciones o cumplir obligaciones legales.
 
@@ -90,12 +87,12 @@ Guardamos tus datos mientras dure la prueba piloto y el tiempo necesario para at
 
 Ambas partes protegen los datos con medidas razonables de seguridad: acceso con contraseña, solo para el personal que los necesita, y conexión cifrada.
 
-## 8. Cambios a estos términos
+## 7. Cambios a estos términos
 
 Si estos términos cambian, publicaremos la nueva versión dentro de la app y te lo avisaremos al abrirla. Si el cambio agrega finalidades o datos nuevos, te pediremos de nuevo tu consentimiento.
 
 Última actualización: 5 de diciembre de 2026.
 
-## 9. Firmas
+## 8. Firmas
 
 Las partes aprueban estos términos y condiciones para la prueba piloto.
