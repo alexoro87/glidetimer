@@ -5,13 +5,13 @@ Este acuerdo regula una prueba piloto sin compromiso de continuidad: si la app r
 Celebran este Acuerdo de Prueba Piloto (el "Acuerdo"):
 
 1. **MApps**, representada por **Alejandro Orozco Amaya** ("MApps").
-2. **Calle del Hambre**, representada por **Josué Ricardo Velasco Dávalos** ("el Cliente").
+2. **La Calle del Hambre**, representada por **Josué Ricardo Velasco Dávalos** ("el Cliente").
 
 En conjunto se les llama "las Partes". Cada firmante declara que tiene facultades para obligar a quien representa.
 
 ## 2. Objeto
 
-MApps desarrollará una aplicación piloto de pedidos y entregas a domicilio (la "App Piloto") adaptada a la operación de Calle del Hambre, para evaluar si es viable antes de una implementación formal.
+MApps desarrollará una aplicación piloto de pedidos y entregas a domicilio (la "App Piloto") adaptada a la operación de La Calle del Hambre, para evaluar si es viable antes de una implementación formal.
 
 El piloto es una etapa de prueba. No constituye una venta, una licencia comercial ni un compromiso de contratación futura para ninguna de las Partes.
 
@@ -22,7 +22,7 @@ Cada Parte aporta lo siguiente durante el piloto:
 | Parte | Aporta | Uso permitido |
 | --- | --- | --- |
 | MApps | Mock up y prototipo funcional de la App Piloto (app del cliente, panel del restaurante y app del repartidor), con los ajustes que acuerden las Partes | Solo para evaluar el piloto |
-| Calle del Hambre | Descripción de sus procesos operativos (pedidos, preparación, entregas) e información de sus clientes | Solo para diseñar y evaluar la App Piloto |
+| La Calle del Hambre | Descripción de sus procesos operativos (pedidos, preparación, entregas) e información de sus clientes | Solo para diseñar y evaluar la App Piloto |
 
 Cualquier función adicional, integración con pagos reales o publicación en tiendas de aplicaciones queda fuera del piloto, salvo acuerdo por escrito.
 
