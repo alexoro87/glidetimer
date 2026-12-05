@@ -28,12 +28,9 @@ Cualquier función adicional, integración con pagos reales o publicación en ti
 
 ## 4. Duración y costo
 
-El piloto dura **[número] semanas**, a partir del **[fecha de inicio]**. Las Partes pueden ampliarlo por escrito, incluso por correo electrónico.
+**El piloto no tiene ningún costo.** La Calle del Hambre no paga nada por la prueba y cada parte cubre sus propios gastos.
 
-Costo del piloto: **[elegir una opción]**
-
-- Sin costo para el Cliente. Cada Parte cubre sus propios gastos.
-- Una cuota única de **$[monto] MXN más IVA**, pagadera [forma y fecha de pago].
+**No hay fecha límite.** El piloto dura lo que haga falta para cubrir los requerimientos y hacer las pruebas necesarias. Los siguientes pasos los vamos acordando juntos sobre la marcha.
 
 ## 5. Obligaciones
 
@@ -50,17 +47,12 @@ Costo del piloto: **[elegir una opción]**
 3. Probar la App Piloto y reportar comentarios durante el periodo acordado.
 4. Contar con el permiso de sus clientes para compartir sus datos con MApps, en los términos de la cláusula 9.
 
-## 6. Evaluación y resultados
+## 6. Resultado del piloto
 
-Al terminar el piloto, las Partes se reunirán dentro de los **[10] días hábiles** siguientes para decidir si la App Piloto es viable, con base en estos criterios:
+**Quien decide es La Calle del Hambre.** Al terminar las pruebas, nos dirá si la app le funciona o no.
 
-- [Criterio 1, por ejemplo: número de pedidos de prueba completados]
-- [Criterio 2, por ejemplo: tiempo promedio de entrega]
-- [Criterio 3, por ejemplo: satisfacción de los locatarios y clientes participantes]
-
-**Resultado favorable.** Si ambas Partes consideran que el piloto es viable, negociarán de buena fe un contrato de implementación por separado. Ese contrato definirá los clientes participantes, que están pendientes de definir, así como alcance, plazos, precio y soporte. Mientras no se firme, ninguna Parte está obligada a implementar.
-
-**Resultado no favorable.** Si cualquiera de las Partes considera que el piloto no es viable, el Acuerdo termina en ese momento. Ninguna Parte tendrá obligación, penalización ni pago pendiente frente a la otra, salvo lo previsto en las cláusulas 8, 9 y 10.
+- **Si le funciona:** platicamos cómo implementarla en forma. Lo que acordemos (qué clientes participan, alcance, tiempos, precio y soporte) quedará en un contrato aparte. Mientras ese contrato no se firme, nadie está obligado a seguir.
+- **Si no le funciona:** el acuerdo termina ahí, sin pagos, multas ni compromisos pendientes. Solo seguimos cuidando la información confidencial, los datos personales y lo que es de cada quien (cláusulas 8, 9 y 10).
 
 ## 7. Terminación anticipada
 
