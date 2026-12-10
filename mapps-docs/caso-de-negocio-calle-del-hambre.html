@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<title>Caso de negocio · La Calle del Hambre</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+@page{size:Letter;margin:16mm 18mm 20mm 18mm}
+*{box-sizing:border-box}
+body{margin:0;font:9.8pt/1.5 Inter,sans-serif;color:#172033;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.page{break-after:page;position:relative}
+.page:last-child{break-after:auto}
+h1,h2,h3{font-family:Sora,sans-serif;letter-spacing:-.015em;margin:0}
+.brandrow{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px}
+.brand{display:flex;align-items:center;gap:8px;font:800 15pt/1 Sora,sans-serif}
+.brand .a{color:#2F5BFF}.brand .m{color:#E08300}
+.brandrow .meta{font-size:8.5pt;color:#5B6477;text-align:right}
+.kicker{font:700 8pt/1 Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#2F5BFF;margin-bottom:8px}
+h1{font-weight:800;font-size:25pt;line-height:1.12;margin-bottom:8px}
+.lead{font-size:11pt;color:#5B6477;margin:0 0 20px;max-width:150mm}
+h2{font-size:15pt;margin:0 0 4px;display:flex;align-items:center;gap:9px}
+h2 .n{width:22px;height:22px;border-radius:7px;background:#2F5BFF;color:#fff;font-size:10pt;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.sub{color:#5B6477;margin:0 0 14px}
+.sum{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:26px}
+.sum div{border-radius:12px;padding:12px 14px;background:#F4F6FB;border:1px solid #E3E7F0}
+.sum b{display:block;font:700 8pt/1 Inter;letter-spacing:.1em;text-transform:uppercase;margin-bottom:6px}
+.sum .s1 b{color:#5B6477}.sum .s2 b{color:#E5484D}.sum .s3 b{color:#2F5BFF}
+.sum .s3{background:#EEF2FF;border-color:#C9D5FF}
+/* AS-IS steps */
+.flow{display:grid;grid-template-columns:repeat(4,1fr);gap:10px 8px;margin-top:4px}
+.step{border-radius:11px;padding:10px 11px 11px;border:1px solid #E3E7F0;background:#fff;position:relative;min-height:74px}
+.step .who{display:inline-block;font:700 7pt/1 Inter;letter-spacing:.06em;text-transform:uppercase;padding:4px 6px;border-radius:5px;color:#fff;margin-bottom:6px}
+.step .t{font-weight:600;font-size:9.3pt;line-height:1.35}
+.step .d{font-size:8.3pt;color:#5B6477;line-height:1.35;margin-top:3px}
+.step .num{position:absolute;top:9px;right:10px;font:800 9pt Sora;color:#C3CADB}
+.cli{background:#2F5BFF}.op{background:#172033}.rep{background:#FFB020;color:#172033!important}.res{background:#1F9D6B}
+.step.hot{border-color:#172033;border-width:1.5px}
+.flownote{margin-top:12px;display:flex;gap:10px;align-items:center;padding:10px 14px;border-radius:11px;background:#172033;color:#fff;font-size:9.5pt}
+.flownote b{font:800 18pt/1 Sora;color:#FFB020}
+/* pains */
+.pains{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.pain{border:1px solid #E3E7F0;border-left:4px solid #E5484D;border-radius:10px;padding:11px 14px;break-inside:avoid}
+.pain h3{font-size:10.5pt;margin-bottom:4px;display:flex;gap:8px;align-items:baseline}
+.pain h3 span{font:800 9pt Sora;color:#E5484D}
+.pain p{margin:0;color:#3A4459;font-size:9pt}
+.keep .pain{border-left-color:#1F9D6B;background:#F2FAF6}
+.lesson{margin-top:14px;border-radius:12px;padding:12px 16px;background:#F3EFFF;border:1px solid #DCD3FF}
+.lesson b{color:#5B3FD6}
+/* options */
+.opts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.opt{border:1px solid #E3E7F0;border-radius:12px;padding:13px 13px 12px;display:flex;flex-direction:column;gap:8px;background:#fff}
+.opt.rec{border:2px solid #2F5BFF;background:#F7F9FF}
+.opt .on{font:700 7.5pt/1 Inter;letter-spacing:.1em;text-transform:uppercase;color:#2F5BFF}
+.opt h3{font-size:12pt;line-height:1.2}
+.opt .pill{align-self:flex-start;font:600 7.5pt/1 Inter;padding:4px 8px;border-radius:99px;border:1px solid #D5DBE7;color:#5B6477}
+.opt.rec .pill{background:#2F5BFF;color:#fff;border-color:#2F5BFF}
+.opt p{margin:0;font-size:8.9pt;color:#3A4459}
+.opt ul{margin:0;padding-left:15px;font-size:8.7pt}
+.opt li{margin:2px 0}
+.opt li b{font-weight:600}
+.metric{margin-top:auto;display:flex;justify-content:space-between;align-items:flex-end;border-top:1px solid #E3E7F0;padding-top:8px}
+.metric .v{font:800 20pt/1 Sora;color:#172033}
+.metric .l{font-size:7.8pt;color:#5B6477;max-width:30mm;line-height:1.3}
+.metric .e{font-size:8pt;text-align:right;color:#5B6477}
+.metric .e b{display:block;color:#172033;font-size:9.5pt}
+.principle{margin:0 0 14px;padding:10px 14px;border-radius:11px;background:#FFF6E5;border:1px solid #FFE0A3;font-size:9.3pt}
+/* matrix */
+table{width:100%;border-collapse:separate;border-spacing:0;border:1px solid #E3E7F0;border-radius:12px;overflow:hidden;font-size:9pt}
+th,td{padding:6px 10px;border-bottom:1px solid #E3E7F0;text-align:left;vertical-align:middle}
+tr:last-child td{border-bottom:0}
+thead th{background:#172033;color:#fff;font:700 8.5pt Sora}
+thead th.rec{background:#2F5BFF}
+td.c{text-align:center;width:16%}
+td.hl{background:#F2F5FF}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-2px;margin-right:5px}
+.full{background:#1F9D6B}.half{background:linear-gradient(90deg,#FFB020 50%,#E3E7F0 50%)}.none{background:#E3E7F0}
+td small{display:block;color:#5B6477;font-size:7.8pt;line-height:1.3;margin-top:2px}
+.legend{display:flex;gap:16px;font-size:8.3pt;color:#5B6477;margin:8px 0 14px}
+.reco{border-radius:14px;padding:16px 18px;background:#2F5BFF;color:#fff;margin-bottom:16px}
+.reco h3{font-size:13pt;margin-bottom:6px}
+.reco p{margin:0;font-size:9.6pt;color:#E7ECFF}
+.next{display:grid;grid-template-columns:repeat(2,1fr);gap:8px 18px;margin:0;padding:0;list-style:none;counter-reset:n}
+.next li{counter-increment:n;display:flex;gap:9px;font-size:9.2pt;align-items:flex-start}
+.next li::before{content:counter(n);flex:none;width:19px;height:19px;border-radius:6px;background:#FFB020;color:#172033;font:800 8.5pt/19px Sora;text-align:center}
+</style></head><body>
+
+<!-- PÁGINA 1 -->
+<section class="page">
+  <div class="brandrow">
+    <div class="brand"><svg width="26" height="26" viewBox="0 0 120 120"><rect width="120" height="120" rx="30" fill="#2F5BFF"/><path d="M33 84 V38 L60 66 L87 38 V84" fill="none" stroke="#fff" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/><rect x="52" y="77" width="16" height="16" rx="5" fill="#FFB020"/></svg><span><span class="m">M</span><span class="a">Apps</span></span></div>
+    <div class="meta">Preparado para La Calle del Hambre<br>Diciembre 2026</div>
+  </div>
+  <div class="kicker">Caso de negocio · Prueba piloto</div>
+  <h1>Pedidos sin depender de WhatsApp</h1>
+  <p class="lead">Cómo se trabaja hoy, dónde se pierde tiempo y tres caminos para que cada quien haga su parte en la app y el equipo de La Calle del Hambre deje de copiar y reenviar mensajes.</p>
+
+  <div class="sum">
+    <div class="s1"><b>Hoy</b>Todo pasa por WhatsApp y por una sola persona: recibe el pedido, lo aclara, calcula el envío, elige repartidor y avisa a cada quien.</div>
+    <div class="s2"><b>El problema</b>5 de los 8 pasos de cada pedido dependen del operador. Si no está o se satura, la operación se frena y aparecen errores.</div>
+    <div class="s3"><b>La propuesta</b>Cliente, restaurante y repartidor usan la app. El operador solo aprueba el costo de envío y atiende excepciones.</div>
+  </div>
+
+  <h2><span class="n">1</span>Cómo funciona hoy</h2>
+  <p class="sub">El camino de un pedido, de punta a punta. Todos los mensajes y llamadas pasan por el operador.</p>
+  <div class="flow">
+    <div class="step"><span class="num">1</span><span class="who cli">Cliente</span><div class="t">Manda su pedido por WhatsApp</div><div class="d">Nombre, restaurante, productos y dirección.</div></div>
+    <div class="step hot"><span class="num">2</span><span class="who op">Operador</span><div class="t">Aclara el pedido</div><div class="d">Desayuno completo, tiempos de comida corrida, varios restaurantes.</div></div>
+    <div class="step hot"><span class="num">3</span><span class="who op">Operador</span><div class="t">Revisa zona, envío y anticipo</div><div class="d">Desde $40 según colonia y acceso; anticipo en casos de riesgo.</div></div>
+    <div class="step hot"><span class="num">4</span><span class="who op">Operador</span><div class="t">Confirma con el cliente</div><div class="d">Costo de envío y forma de pago. Ya no se agrega nada.</div></div>
+    <div class="step hot"><span class="num">5</span><span class="who op">Operador</span><div class="t">Elige repartidor</div><div class="d">Según hacia dónde va el pedido.</div></div>
+    <div class="step hot"><span class="num">6</span><span class="who op">Operador</span><div class="t">Reenvía a repartidor y restaurante</div><div class="d">Un mensaje distinto para cada uno.</div></div>
+    <div class="step"><span class="num">7</span><span class="who res">Restaurante</span><div class="t">Prepara y manda su ticket</div><div class="d">Con tiempo de entrega si va a tardar.</div></div>
+    <div class="step"><span class="num">8</span><span class="who rep">Repartidor</span><div class="t">Recoge, entrega y cobra</div><div class="d">Si falta algo, llama al cliente.</div></div>
+  </div>
+  <div class="flownote"><b>5 de 8</b> pasos dependen del operador, por mensaje, en cada pedido.</div>
+</section>
+
+<!-- PÁGINA 2 -->
+<section class="page">
+  <h2><span class="n">2</span>Puntos de dolor</h2>
+  <p class="sub">Lo que identificamos en la operación actual, a partir de lo que nos compartió el equipo.</p>
+  <div class="pains">
+    <div class="pain"><h3><span>01</span>Todo depende de una persona</h3><p>Pedidos, envíos, repartidores y restaurantes pasan por el operador. Si no está o tiene muchos pedidos al mismo tiempo, todo se detiene.</p></div>
+    <div class="pain"><h3><span>02</span>Pedidos que hay que aclarar</h3><p>Hay que preguntar si el desayuno es completo, qué tiempos lleva la comida corrida y separar productos por restaurante.</p></div>
+    <div class="pain"><h3><span>03</span>Copiar y reenviar mensajes</h3><p>Cada pedido se reescribe para el repartidor y para el restaurante, y luego llegan los tickets de vuelta. Es tiempo y es donde nacen los errores.</p></div>
+    <div class="pain"><h3><span>04</span>El menú del día, a mano</h3><p>Los 8 restaurantes mandan su comida corrida cerca de la 1 pm y hay que reunirla y compartirla manualmente.</p></div>
+    <div class="pain"><h3><span>05</span>Faltantes y clientes que no contestan</h3><p>Si falta un producto hay llamadas del repartidor y del operador. Si el cliente no contesta, el pedido sale incompleto.</p></div>
+    <div class="pain"><h3><span>06</span>Envío y anticipo de memoria</h3><p>El costo de envío depende de colonia, acceso, tamaño y criterio. No hay un tabulador escrito, así que solo el operador sabe cuánto cobrar.</p></div>
+  </div>
+  <div class="lesson"><b>Lo que ya aprendieron:</b> un bot de inteligencia artificial en WhatsApp confirmaba pedidos sin saber si había repartidor y no se sabía qué conversaciones había atendido. Lo que sí funcionó fue que el cliente espere la confirmación con el costo de envío. <b>Por eso ninguna propuesta confirma pedidos sin que una persona revise el envío y haya repartidor.</b></div>
+
+  <h2 style="font-size:12.5pt;margin:24px 0 4px">Lo que sí funciona y vamos a conservar</h2>
+  <p class="sub">La app no cambia las reglas del negocio; las respeta y las hace cumplir sola.</p>
+  <div class="pains keep">
+    <div class="pain"><h3>Pedido cerrado es pedido cerrado</h3><p>Una vez confirmado ya no se agregan productos, para no confundir al restaurante.</p></div>
+    <div class="pain"><h3>Primero el repartidor, luego el restaurante</h3><p>El restaurante solo empieza cuando ya hay quien recoja.</p></div>
+    <div class="pain"><h3>Cada quien ve solo lo suyo</h3><p>El restaurante ve productos y quién recoge; el repartidor, además, dirección y contacto.</p></div>
+    <div class="pain"><h3>Efectivo y transferencia</h3><p>Sin cobro con tarjeta, y con anticipo para clientes nuevos, pedidos grandes y empresas.</p></div>
+  </div>
+
+</section>
+
+<!-- PÁGINA 3 -->
+<section class="page">
+  <h2><span class="n">3</span>Tres propuestas</h2>
+  <p class="sub">Las tres usan la misma app. Lo que cambia es cuánto trabajo se quita al operador y cuánto cambio pide al equipo.</p>
+  <div class="opts">
+    <div class="opt">
+      <span class="on">Propuesta 1</span><h3>Pedido en la app</h3><span class="pill">Cambio menor</span>
+      <p>El cliente arma su pedido completo en la app y el restaurante lo recibe en su pantalla.</p>
+      <ul>
+        <li><b>Cliente:</b> elige por categorías y acepta el envío.</li>
+        <li><b>Restaurante:</b> ve su parte y marca “listo”.</li>
+        <li><b>Repartidor:</b> recibe dirección y mapa.</li>
+        <li><b>Operador:</b> pone envío, anticipo y repartidor.</li>
+      </ul>
+      <div class="metric"><div><div class="v">2</div><div class="l">pasos del operador por pedido</div></div><div class="e">Esfuerzo<b>Bajo</b></div></div>
+    </div>
+    <div class="opt rec">
+      <span class="on">Propuesta 2</span><h3>Cada quien se atiende solo</h3><span class="pill">Recomendada</span>
+      <p>Lo de la propuesta 1, más reglas que sugieren el envío y un equipo que se organiza solo.</p>
+      <ul>
+        <li><b>Cliente:</b> ve solo lo disponible y decide si falta algo.</li>
+        <li><b>Restaurante:</b> sube su menú del día y sus agotados.</li>
+        <li><b>Repartidor:</b> toma los pedidos que van hacia su lado.</li>
+        <li><b>Operador:</b> aprueba el envío con un toque.</li>
+      </ul>
+      <div class="metric"><div><div class="v">1</div><div class="l">paso del operador por pedido</div></div><div class="e">Esfuerzo<b>Medio</b></div></div>
+    </div>
+    <div class="opt">
+      <span class="on">Propuesta 3</span><h3>Operación automática</h3><span class="pill">Después del piloto</span>
+      <p>La app confirma sola lo que entra en las reglas y solo si hay repartidor libre.</p>
+      <ul>
+        <li><b>App:</b> calcula envío, anticipo y asigna repartidor.</li>
+        <li><b>Restaurante y repartidor:</b> igual que en la 2.</li>
+        <li><b>Operador:</b> solo ve pedidos fuera de regla.</li>
+        <li><b>Extra:</b> reporte diario de pedidos y envíos.</li>
+      </ul>
+      <div class="metric"><div><div class="v">0</div><div class="l">pasos si el pedido entra en regla</div></div><div class="e">Esfuerzo<b>Alto</b></div></div>
+    </div>
+  </div>
+
+  <h2 style="font-size:12.5pt;margin:24px 0 4px">Así quedaría un pedido con la Propuesta 2</h2>
+  <p class="sub">Mismo pedido que hoy, pero cada quien hace su parte en la app. Sin WhatsApp de por medio.</p>
+  <div class="flow" style="grid-template-columns:repeat(3,1fr)">
+    <div class="step"><span class="num">1</span><span class="who cli">Cliente</span><div class="t">Arma su pedido completo</div><div class="d">Por categorías, con opciones de desayuno y comida corrida; solo ve lo disponible.</div></div>
+    <div class="step"><span class="num">2</span><span class="who" style="background:#7A5AF8">La app</span><div class="t">Sugiere envío y anticipo</div><div class="d">Con el tabulador por colonia y las reglas de anticipo.</div></div>
+    <div class="step hot"><span class="num">3</span><span class="who op">Operador</span><div class="t">Aprueba o ajusta</div><div class="d">Un toque. Aquí sigue su criterio.</div></div>
+    <div class="step"><span class="num">4</span><span class="who rep">Repartidor</span><div class="t">Toma el pedido</div><div class="d">Los que van hacia su lado. Hasta entonces se avisa al restaurante.</div></div>
+    <div class="step"><span class="num">5</span><span class="who res">Restaurante</span><div class="t">Prepara y marca “listo”</div><div class="d">Pone su tiempo si va a tardar. Si falta algo, el cliente decide en la app.</div></div>
+    <div class="step"><span class="num">6</span><span class="who rep">Repartidor</span><div class="t">Recoge, entrega y cobra</div><div class="d">El cliente ve en qué va su pedido.</div></div>
+  </div>
+  <div class="flownote" style="background:#2F5BFF"><b style="color:#fff">1 de 6</b> pasos dependen del operador, y es una aprobación, no un mensaje.</div>
+</section>
+
+<!-- PÁGINA 4 -->
+<section class="page">
+  <h2><span class="n">4</span>Cómo resolvemos cada punto de dolor</h2>
+  <p class="sub">Qué tanto ataca cada propuesta los problemas de hoy.</p>
+  <table>
+    <thead><tr><th>Punto de dolor</th><th>Propuesta 1</th><th class="rec">Propuesta 2</th><th>Propuesta 3</th></tr></thead>
+    <tbody>
+      <tr><td><b>01</b> Todo depende de una persona</td><td class="c"><span class="dot half"></span>Parcial<small>Sigue asignando y cobrando envío</small></td><td class="c hl"><span class="dot full"></span>Resuelto<small>Solo aprueba y atiende excepciones</small></td><td class="c"><span class="dot full"></span>Resuelto<small>Solo casos fuera de regla</small></td></tr>
+      <tr><td><b>02</b> Pedidos que hay que aclarar</td><td class="c"><span class="dot full"></span>Resuelto<small>La app pide las opciones</small></td><td class="c hl"><span class="dot full"></span>Resuelto</td><td class="c"><span class="dot full"></span>Resuelto</td></tr>
+      <tr><td><b>03</b> Copiar y reenviar mensajes</td><td class="c"><span class="dot full"></span>Resuelto<small>Cada quien ve su parte</small></td><td class="c hl"><span class="dot full"></span>Resuelto</td><td class="c"><span class="dot full"></span>Resuelto</td></tr>
+      <tr><td><b>04</b> El menú del día, a mano</td><td class="c"><span class="dot none"></span>Igual<small>El operador lo sube</small></td><td class="c hl"><span class="dot full"></span>Resuelto<small>Cada restaurante lo sube</small></td><td class="c"><span class="dot full"></span>Resuelto<small>Con recordatorio</small></td></tr>
+      <tr><td><b>05</b> Faltantes y clientes que no contestan</td><td class="c"><span class="dot half"></span>Parcial<small>Llamada desde la app</small></td><td class="c hl"><span class="dot full"></span>Resuelto<small>Agotados ocultos y aviso al cliente</small></td><td class="c"><span class="dot full"></span>Resuelto</td></tr>
+      <tr><td><b>06</b> Envío y anticipo de memoria</td><td class="c"><span class="dot half"></span>Parcial<small>Queda registrado, pero a mano</small></td><td class="c hl"><span class="dot full"></span>Resuelto<small>Reglas sugieren, una persona decide</small></td><td class="c"><span class="dot full"></span>Resuelto<small>Tabulador automático</small></td></tr>
+    </tbody>
+  </table>
+  <div class="legend"><span><span class="dot full"></span>Resuelto</span><span><span class="dot half"></span>Mejora parcial</span><span><span class="dot none"></span>Sin cambio</span></div>
+
+  <div class="reco">
+    <h3>Nuestra recomendación: arrancar el piloto con la Propuesta 2</h3>
+    <p>Resuelve los seis puntos de dolor y conserva lo que ya les funciona: el cliente recibe la confirmación con el costo de envío y una persona decide. Si al equipo le cuesta el cambio, empezamos como la Propuesta 1 y pasamos a la 2 cuando se acostumbren. La Propuesta 3 se construye después, con los datos que deje el piloto.</p>
+  </div>
+
+  <h2 style="font-size:12.5pt;margin-bottom:10px">Para arrancar necesitamos</h2>
+  <ol class="next">
+    <li>El tabulador de costos de envío por colonia.</li>
+    <li>Las colonias que entran en la zona de servicio.</li>
+    <li>Cuántos repartidores hay y cómo se reparten la zona.</li>
+    <li>Cómo toman pedidos los repartidores: el primero que acepta o por turno.</li>
+    <li>El horario de lunes a sábado.</li>
+    <li>Los menús de los restaurantes para cargarlos en la app.</li>
+  </ol>
+  <p style="margin:16px 0 0;padding:10px 14px;border-radius:11px;border:1.5px dashed #FFB020;font-size:9.4pt"><b>¿Cómo lo aprobamos?</b> Como en nuestro acuerdo de prueba piloto, basta con un mensaje de WhatsApp de La Calle del Hambre diciendo que está de acuerdo y con qué propuesta quiere arrancar.</p>
+</section>
+</body></html>
