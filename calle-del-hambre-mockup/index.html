@@ -1,0 +1,809 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La Calle del Hambre · Mockup de la app</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+/* Mockup de la Propuesta 2: cada quien se atiende solo.
+   Un solo pedido en vivo pasa por cliente, operador, repartidor y restaurante. */
+:root{
+  color-scheme:light;
+  --bg:#F3EFE8; --paper:#FFFFFF; --soft:#F7F5F1; --ink:#1D1A16; --muted:#6E665C; --line:#E6E0D6;
+  --chile:#D9412B; --chile-soft:#FCE9E4; --chile-ink:#A72E1C;
+  --ok:#1F9D6B; --ok-soft:#E3F4EC; --warn:#E08300; --warn-soft:#FFF3DC;
+  --cli:#2F5BFF; --op:#1D1A16; --res:#1F9D6B; --rep:#FFB020;
+  --display:Sora,Inter,system-ui,sans-serif; --body:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 var(--body)}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+button:disabled{cursor:not-allowed;opacity:.45}
+input,select,textarea{font:inherit;color:inherit}
+h1,h2,h3,h4{font-family:var(--display);margin:0;letter-spacing:-.01em}
+.num{font-variant-numeric:tabular-nums}
+:focus-visible{outline:3px solid var(--cli);outline-offset:2px;border-radius:8px}
+
+/* ---------- Página ---------- */
+.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 20px;padding:16px max(16px,3vw) 10px}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:40px;height:40px;border-radius:12px;background:var(--chile);color:#fff;display:grid;place-items:center;font:800 16px/1 var(--display);flex:none}
+.brand h1{font-size:18px;line-height:1.15}
+.brand p{margin:0;color:var(--muted);font-size:12.5px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tab{display:flex;align-items:center;gap:8px;padding:9px 14px;border-radius:99px;background:var(--paper);border:1px solid var(--line);font-weight:600}
+.tab i{width:10px;height:10px;border-radius:3px;flex:none}
+.tab[aria-selected=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.badge{min-width:20px;height:20px;padding:0 6px;border-radius:99px;background:var(--chile);color:#fff;font-size:11.5px;font-weight:700;display:inline-grid;place-items:center}
+.layout{display:grid;grid-template-columns:300px minmax(0,1fr);gap:20px;padding:8px max(16px,3vw) 30px;align-items:start}
+@media(max-width:1000px){.layout{grid-template-columns:minmax(0,1fr)}}
+
+/* Recorrido */
+.journey{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:16px;position:sticky;top:12px}
+@media(max-width:1000px){.journey{position:static;order:2}}
+.journey h2{font-size:14px;margin-bottom:2px}
+.journey .sub{color:var(--muted);font-size:12.5px;margin:0 0 12px}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.steps li{display:grid;grid-template-columns:26px 1fr;gap:10px;align-items:start;padding:8px;border-radius:12px}
+.steps .dot{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;font:700 12px var(--display);background:var(--soft);color:var(--muted);border:1px solid var(--line)}
+.steps .t{font-weight:600;font-size:13px;line-height:1.3}
+.steps .w{font-size:11.5px;color:var(--muted)}
+.steps li.done .dot{background:var(--ok);color:#fff;border-color:var(--ok)}
+.steps li.now{background:var(--warn-soft)}
+.steps li.now .dot{background:var(--ink);color:#fff;border-color:var(--ink)}
+.next{margin-top:12px;padding:12px;border-radius:12px;background:var(--ink);color:#fff}
+.next p{margin:0 0 8px;font-size:13px}
+.next button{background:#fff;color:var(--ink);padding:8px 12px;border-radius:10px;font-weight:700;font-size:13px}
+.demo{margin-top:14px;border-top:1px dashed var(--line);padding-top:12px;display:grid;gap:8px;font-size:12.5px}
+.demo b{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.demo label{display:flex;gap:8px;align-items:center}
+.demo .row{display:flex;gap:6px;flex-wrap:wrap}
+.ghost{padding:7px 10px;border-radius:9px;border:1px solid var(--line);background:var(--paper);font-weight:600;font-size:12.5px}
+
+/* ---------- Dispositivos ---------- */
+.stage{display:flex;justify-content:center}
+.phone{width:390px;max-width:100%;height:clamp(620px,calc(100vh - 120px),800px);border:10px solid #1b1b1f;border-radius:46px;background:var(--paper);overflow:hidden;display:flex;flex-direction:column;box-shadow:0 24px 60px rgba(29,26,22,.18);position:relative}
+.phone .notch{height:26px;flex:none;display:flex;justify-content:space-between;align-items:center;padding:0 22px;font-size:11.5px;font-weight:700}
+.wide{width:100%;max-width:1060px;height:clamp(600px,calc(100vh - 120px),740px);border:12px solid #1b1b1f;border-radius:26px;background:var(--soft);overflow:hidden;display:flex;flex-direction:column;box-shadow:0 24px 60px rgba(29,26,22,.18);position:relative}
+@media(max-width:560px){
+  .phone{width:100%;height:auto;min-height:640px;border:0;border-radius:18px;box-shadow:none;border:1px solid var(--line)}
+  .phone .notch{display:none}
+  .wide{height:auto;min-height:600px;border:0;border-radius:18px;box-shadow:none;border:1px solid var(--line)}
+}
+.scr{flex:1;overflow:auto;position:relative}
+.bar{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line);background:var(--paper);position:sticky;top:0;z-index:2}
+.bar h3{font-size:15px;flex:1}
+.back{width:32px;height:32px;border-radius:10px;background:var(--soft);display:grid;place-items:center;font-weight:700}
+.pad{padding:14px 16px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 16px;border-radius:14px;font-weight:700;background:var(--chile);color:#fff}
+.btn.block{width:100%}
+.btn.dark{background:var(--ink)}
+.btn.ok{background:var(--ok)}
+.btn.line{background:var(--paper);color:var(--ink);border:1.5px solid var(--line)}
+.btn.sm{padding:8px 12px;border-radius:10px;font-size:13px}
+.chip{flex:none;display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:99px;background:var(--soft);border:1px solid var(--line);font-weight:600;font-size:13px;white-space:nowrap}
+.chip[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 6px;scrollbar-width:none}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:12px 14px}
+.muted{color:var(--muted)}
+.small{font-size:12.5px}
+.tag{display:inline-flex;align-items:center;gap:5px;padding:3px 8px;border-radius:99px;font-size:11.5px;font-weight:700;background:var(--soft);color:var(--muted);white-space:nowrap}
+.tag.red{background:var(--chile-soft);color:var(--chile-ink)}
+.tag.ok{background:var(--ok-soft);color:var(--ok)}
+.tag.warn{background:var(--warn-soft);color:#9A5A00}
+.tag.dark{background:var(--ink);color:#fff}
+.note{padding:10px 12px;border-radius:12px;background:var(--warn-soft);color:#6B4300;font-size:12.5px}
+.note.blue{background:#EEF2FF;color:#22359A}
+.note.red{background:var(--chile-soft);color:var(--chile-ink)}
+.row{display:flex;align-items:center;gap:10px}
+.between{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.stack{display:grid;gap:10px}
+hr{border:0;border-top:1px solid var(--line);margin:10px 0}
+.field{display:grid;gap:5px}
+.field span{font-size:12px;font-weight:600;color:var(--muted)}
+.field input,.field select,.field textarea{width:100%;padding:11px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--paper)}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.seg button{padding:11px;border-radius:12px;border:1.5px solid var(--line);font-weight:600;background:var(--paper)}
+.seg button[aria-pressed=true]{border-color:var(--chile);background:var(--chile-soft);color:var(--chile-ink)}
+.toast{position:absolute;left:12px;right:12px;bottom:14px;z-index:20;background:var(--ink);color:#fff;padding:11px 14px;border-radius:14px;font-weight:600;font-size:13px;box-shadow:0 10px 30px rgba(0,0,0,.25);animation:t .25s ease}
+@keyframes t{from{transform:translateY(10px);opacity:0}}
+
+/* Cliente */
+.hero{padding:14px 16px 6px;background:linear-gradient(180deg,var(--chile-soft),var(--paper))}
+.hero h2{font-size:21px;line-height:1.15}
+.open{display:inline-flex;gap:6px;align-items:center;font-size:12px;font-weight:700;color:var(--ok)}
+.open::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--ok)}
+.rest{display:grid;grid-template-columns:56px 1fr;gap:12px;align-items:center;padding:10px;border-radius:16px;border:1px solid var(--line);background:var(--paper);text-align:left;width:100%}
+.rest .pic{width:56px;height:56px;border-radius:14px;display:grid;place-items:center;font-size:28px}
+.rest h4{font-size:14.5px}
+.item{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);text-align:left;width:100%}
+.item:last-child{border-bottom:0}
+.item h4{font-size:14px;font-family:var(--body);font-weight:600}
+.item .p{font-weight:700}
+.add{width:32px;height:32px;border-radius:10px;background:var(--chile);color:#fff;font-weight:800;font-size:18px;display:grid;place-items:center}
+.item.off{opacity:.5}
+.cartbar{position:sticky;bottom:0;padding:10px 16px 14px;background:linear-gradient(180deg,rgba(255,255,255,0),var(--paper) 30%)}
+.sheet-bg{position:absolute;inset:0;background:rgba(29,26,22,.45);z-index:10;display:flex;align-items:flex-end}
+.sheet{background:var(--paper);width:100%;border-radius:22px 22px 0 0;padding:16px;max-height:88%;overflow:auto;display:grid;gap:12px}
+.opt{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:12px;border:1.5px solid var(--line);text-align:left;width:100%}
+.opt[aria-pressed=true]{border-color:var(--chile);background:var(--chile-soft)}
+.opt .r{width:18px;height:18px;border-radius:50%;border:2px solid var(--line);flex:none}
+.opt[aria-pressed=true] .r{border:6px solid var(--chile)}
+.qty{display:flex;align-items:center;gap:12px}
+.qty button{width:34px;height:34px;border-radius:10px;background:var(--soft);border:1px solid var(--line);font-weight:800;font-size:16px}
+.line{display:flex;justify-content:space-between;gap:10px;padding:3px 0}
+.total{font:800 18px var(--display)}
+.timeline{list-style:none;margin:0;padding:0;display:grid;gap:0}
+.timeline li{display:grid;grid-template-columns:22px 1fr;gap:10px;padding-bottom:14px;position:relative}
+.timeline li::before{content:"";position:absolute;left:10px;top:20px;bottom:0;width:2px;background:var(--line)}
+.timeline li:last-child::before{display:none}
+.timeline .b{width:22px;height:22px;border-radius:50%;border:2px solid var(--line);background:var(--paper);z-index:1}
+.timeline li.done .b{background:var(--ok);border-color:var(--ok)}
+.timeline li.now .b{border:6px solid var(--chile)}
+.timeline li.done::before{background:var(--ok)}
+.timeline .t{font-weight:600}
+.spin{width:40px;height:40px;border-radius:50%;border:4px solid var(--chile-soft);border-top-color:var(--chile);animation:s 1s linear infinite;margin:6px auto 10px}
+@keyframes s{to{transform:rotate(360deg)}}
+.map{height:130px;border-radius:14px;background:
+  linear-gradient(90deg,transparent 46%,#fff 46%,#fff 54%,transparent 54%),
+  linear-gradient(0deg,transparent 40%,#fff 40%,#fff 47%,transparent 47%),
+  linear-gradient(90deg,transparent 15%,#fff 15%,#fff 19%,transparent 19%),#E4E9DF;position:relative;border:1px solid var(--line)}
+.map .pin{position:absolute;left:62%;top:22%;width:22px;height:22px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:var(--chile);border:3px solid #fff}
+.map .moto{position:absolute;left:24%;top:58%;font-size:20px}
+
+/* Panel (operador y restaurante) */
+.app{display:grid;grid-template-columns:230px minmax(0,1fr);height:100%;min-height:0}
+@media(max-width:760px){.app{grid-template-columns:minmax(0,1fr)}}
+.side{background:var(--ink);color:#E9E4DC;padding:14px 10px;display:flex;flex-direction:column;gap:4px;overflow:auto}
+@media(max-width:760px){.side{flex-direction:row;flex-wrap:wrap;padding:10px}}
+.side .who{font:700 13px var(--display);color:#fff;padding:4px 8px 10px}
+@media(max-width:760px){.side .who{width:100%;padding:0 4px 4px}}
+.navb{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 10px;border-radius:10px;font-weight:600;font-size:13px;text-align:left;color:#E9E4DC}
+.navb[aria-current=true]{background:#38322A;color:#fff}
+.main{overflow:auto;padding:18px;display:grid;gap:14px;align-content:start}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media(max-width:760px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kpi{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.kpi b{display:block;font:800 22px/1.1 var(--display)}
+.kpi span{font-size:12px;color:var(--muted)}
+.cols{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:14px;align-items:start}
+@media(max-width:900px){.cols{grid-template-columns:minmax(0,1fr)}}
+.qcard{width:100%;text-align:left;display:grid;gap:4px;padding:12px;border-radius:14px;background:var(--paper);border:1.5px solid var(--line)}
+.qcard[aria-current=true]{border-color:var(--ink)}
+.empty{padding:24px;border-radius:14px;border:1.5px dashed var(--line);text-align:center;color:var(--muted);background:var(--paper)}
+.money{display:flex;align-items:center;gap:8px}
+.money input{width:90px;text-align:center;padding:9px;border-radius:10px;border:1.5px solid var(--line);font-weight:700;font-size:16px}
+.money button{width:34px;height:34px;border-radius:10px;background:var(--soft);border:1px solid var(--line);font-weight:800}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:11.5px;color:var(--muted);font-weight:600}
+.ticket{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:14px;display:grid;gap:10px}
+.ticket.live{border:2px solid var(--res)}
+.pick{font:800 20px var(--display)}
+.slots{display:flex;flex-wrap:wrap;gap:6px}
+.menu-row{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.switch{width:44px;height:26px;border-radius:99px;background:var(--line);position:relative;flex:none}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:left .15s}
+.switch[aria-checked=true]{background:var(--ok)}
+.switch[aria-checked=true]::after{left:21px}
+.foot{padding:0 max(16px,3vw) 24px;color:var(--muted);font-size:12px}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="brand">
+    <div class="logo">CH</div>
+    <div><h1>La Calle del Hambre</h1><p>Mockup de la app · Propuesta 2: cada quien se atiende solo</p></div>
+  </div>
+  <nav class="tabs" role="tablist" id="tabs"></nav>
+</header>
+
+<div class="layout">
+  <aside class="journey" id="journey"></aside>
+  <main class="stage" id="stage"></main>
+</div>
+<p class="foot">Mockup con datos de ejemplo (restaurantes, precios y tabulador de envío). Hecho por MApps · Micro apps para tu negocio.</p>
+
+<script>
+/* ================= Datos de ejemplo ================= */
+const ROLES = [
+  {id:'cliente', name:'Cliente', color:'var(--cli)'},
+  {id:'operador', name:'Operador', color:'var(--op)'},
+  {id:'restaurante', name:'Restaurante', color:'var(--res)'},
+  {id:'repartidor', name:'Repartidor', color:'var(--rep)'},
+];
+const CATS = [
+  {id:'todos', name:'Todos'},{id:'desayunos', name:'Desayunos'},{id:'corrida', name:'Comida corrida'},
+  {id:'tacos', name:'Taquerías'},{id:'tortas', name:'Tortas'},{id:'mariscos', name:'Mariscos'},{id:'tienda', name:'Tienda'},
+];
+const RESTS = [
+  {id:'lupe', name:'Fonda Doña Lupe', cat:'corrida', emoji:'🍲', bg:'#FCE9E4', time:'25–35 min', blurb:'Comida corrida del día'},
+  {id:'esquina', name:'Desayunos La Esquina', cat:'desayunos', emoji:'🍳', bg:'#FFF3DC', time:'20–30 min', blurb:'Chilaquiles, molletes y más'},
+  {id:'guero', name:'Taquería El Güero', cat:'tacos', emoji:'🌮', bg:'#E3F4EC', time:'15–25 min', blurb:'Pastor, suadero y gringas'},
+  {id:'lupita', name:'Tortas La Lupita', cat:'tortas', emoji:'🥖', bg:'#EEF2FF', time:'15–25 min', blurb:'Tortas calientes'},
+  {id:'puerto', name:'Mariscos El Puerto', cat:'mariscos', emoji:'🦐', bg:'#E4F1F8', time:'30–40 min', blurb:'Cocteles, aguachiles y charolas'},
+  {id:'tienda', name:'Tiendita La Calle', cat:'tienda', emoji:'🥤', bg:'#F3EFE8', time:'10–20 min', blurb:'Refrescos, agua y hielo'},
+];
+const ITEMS = [
+  {id:'corrida', rid:'lupe', name:'Comida corrida', desc:'Primer tiempo, segundo tiempo, agua del día y postre', price:95, kind:'corrida'},
+  {id:'caldo', rid:'lupe', name:'Caldo de pollo', desc:'Con arroz y tortillas', price:80},
+  {id:'chila', rid:'esquina', name:'Chilaquiles verdes', desc:'Con pollo, crema y queso', price:85, kind:'desayuno'},
+  {id:'molletes', rid:'esquina', name:'Molletes', desc:'Con pico de gallo', price:70, kind:'desayuno'},
+  {id:'enchi', rid:'esquina', name:'Enchiladas suizas', desc:'3 piezas', price:95, kind:'desayuno'},
+  {id:'pastor', rid:'guero', name:'Tacos al pastor', desc:'Orden de 5', price:75},
+  {id:'suadero', rid:'guero', name:'Tacos de suadero', desc:'Orden de 5', price:80},
+  {id:'gringa', rid:'guero', name:'Gringa de pastor', desc:'Tortilla de harina y queso', price:65},
+  {id:'tpastor', rid:'lupita', name:'Torta de pastor', desc:'Con piña y aguacate', price:70},
+  {id:'cubana', rid:'lupita', name:'Torta cubana', desc:'La completa', price:95},
+  {id:'coctel', rid:'puerto', name:'Coctel de camarón', desc:'Grande', price:160},
+  {id:'aguachile', rid:'puerto', name:'Aguachile verde', desc:'Camarón, pepino y cebolla', price:185},
+  {id:'charola', rid:'puerto', name:'Charola de mariscos', desc:'Para 4 personas', price:650},
+  {id:'refresco', rid:'tienda', name:'Refresco 600 ml', desc:'Cola, naranja o limón', price:25},
+  {id:'agua', rid:'tienda', name:'Agua natural 1 L', desc:'', price:18},
+  {id:'hielo', rid:'tienda', name:'Bolsa de hielo', desc:'5 kg', price:30},
+];
+const DESAYUNO_COMPLETO = 45;
+const COLONIAS = [
+  {id:'atlanta', name:'Atlanta', envio:40, zona:'Norte'},
+  {id:'balboa', name:'Balboa (dentro de Atlanta)', envio:45, zona:'Norte', acceso:'Caseta y privada'},
+  {id:'colinas', name:'Colinas', envio:40, zona:'Sur'},
+  {id:'militar', name:'Unidad Militar', envio:45, zona:'Sur', acceso:'Edificios'},
+  {id:'viena', name:'Bosques de Viena', envio:null, zona:'Fuera de zona', fuera:true},
+];
+const RIDERS = [{id:'luis', name:'Luis', zona:'Norte'},{id:'carlos', name:'Carlos', zona:'Sur'}];
+const ME_RIDER = 'luis';
+const myRider = () => (S.order && S.order.rider) || ME_RIDER;
+const SEED_ACTIVE = {lupe:2, esquina:1, guero:3, lupita:1, puerto:0, tienda:1};
+const SEED_DONE = 14, SEED_ENVIOS = 610;
+
+/* ================= Estado ================= */
+const fresh = () => ({
+  role:'cliente',
+  nuevo:true,
+  agotados:{enchi:true},
+  menuDia:{primer:['Sopa de fideo','Arroz rojo','Crema de elote'], segundo:['Pollo en mole','Bistec a la mexicana','Chiles rellenos'], hora:'12:40'},
+  cli:{view:'home', cat:'todos', rid:null, sheet:null},
+  cart:[],
+  form:{nombre:'María López', tel:'55 1234 5678', colonia:'balboa', calle:'Av. Minotauro 24', refs:'Privada, casa con portón negro', privada:true, ubicacion:false, pago:'transferencia', cambio:''},
+  order:null,
+  op:{tab:'aprobar', edit:null},
+  res:{rid:'lupe', tab:'pedidos', faltaPick:false},
+  rep:{tab:'disponibles', checks:{}},
+  toast:{},
+});
+let S = fresh();
+let nextId = 1048;
+
+/* ================= Utilidades ================= */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const mx = n => '$' + Number(n||0).toLocaleString('es-MX');
+const rest = id => RESTS.find(r => r.id === id);
+const item = id => ITEMS.find(i => i.id === id);
+const col = id => COLONIAS.find(c => c.id === id);
+const rider = id => RIDERS.find(r => r.id === id);
+const lineTotal = l => (l.price + (l.completo ? DESAYUNO_COMPLETO : 0)) * l.qty;
+const subtotal = lines => lines.reduce((a, l) => a + lineTotal(l), 0);
+const byRest = lines => { const m = {}; lines.forEach(l => (m[l.rid] ||= []).push(l)); return m; };
+function lineDesc(l){
+  const p = [];
+  if (l.kind === 'corrida') p.push(`1er tiempo: ${l.primer}`, `2º tiempo: ${l.segundo}`);
+  if (l.kind === 'desayuno') p.push(l.completo ? 'Desayuno completo: café, jugo y fruta' : 'Solo el platillo');
+  return p;
+}
+function toast(role, msg){ S.toast[role] = msg; clearTimeout(toast[role]); toast[role] = setTimeout(() => { S.toast[role] = null; render(); }, 2600); }
+
+/* Reglas de envío y anticipo (sugerencia; el operador decide) */
+function suggest(o){
+  const c = col(o.colonia), sub = subtotal(o.lines), lines = [];
+  let envio;
+  if (c.fuera){ envio = 120; lines.push(['Fuera de zona: envío especial', 120]); }
+  else { envio = c.envio; lines.push([`Tabulador ${c.name}`, c.envio]); }
+  if (sub > 1000){ envio += 10; lines.push(['Pedido de más de $1,000', 10]); }
+  if (o.privada && !c.acceso && !c.fuera){ envio += 5; lines.push(['Privada: tiempo para entrar', 5]); }
+  const reasons = [];
+  if (o.nuevo && sub > 300) reasons.push('Cliente nuevo con pedido de más de $300');
+  if (sub >= 1500) reasons.push('Pedido caro');
+  const anticipo = reasons.length ? Math.round(sub * 0.5 / 10) * 10 : 0;
+  return {envio, lines, anticipo, reasons};
+}
+const orderTotal = o => subtotal(o.lines) + (o.envio || 0);
+const allReady = o => Object.values(o.rests).every(r => r.status === 'listo' || r.status === 'recogido');
+const allPicked = o => Object.values(o.rests).every(r => r.status === 'recogido');
+
+/* ================= Recorrido ================= */
+const STEPS = [
+  {t:'Cliente arma su pedido', w:'Cliente', role:'cliente'},
+  {t:'La app sugiere envío y anticipo; el operador aprueba o ajusta', w:'Operador', role:'operador'},
+  {t:'Cliente acepta el costo de envío', w:'Cliente', role:'cliente'},
+  {t:'Repartidor toma el pedido', w:'Repartidor', role:'repartidor'},
+  {t:'Restaurante prepara y marca “listo”', w:'Restaurante', role:'restaurante'},
+  {t:'Repartidor recoge, entrega y cobra', w:'Repartidor', role:'repartidor'},
+];
+function stepIndex(){
+  const o = S.order;
+  if (!o) return 0;
+  return {por_aprobar:1, por_aceptar:2, buscando:3, asignado: allReady(o) ? 5 : 4, en_camino:5, entregado:6, rechazado:6, cancelado:6}[o.status];
+}
+function nextAction(){
+  const o = S.order;
+  if (!o) return {role:'cliente', text:'El cliente arma su pedido. Usa “Llenar un pedido de ejemplo” para ir rápido.'};
+  if (o.falta && !o.falta.decision) return {role:'cliente', text:`Falta “${o.falta.name}”. El cliente decide si lo cambia o lo quita.`};
+  switch(o.status){
+    case 'por_aprobar': return {role:'operador', text:'El operador revisa el envío y el anticipo sugeridos y los aprueba con un toque.'};
+    case 'por_aceptar': return {role:'cliente', text: o.anticipo ? 'El cliente ve el costo de envío, manda su anticipo y acepta.' : 'El cliente ve el costo de envío y acepta.'};
+    case 'buscando': return {role:'repartidor', text:'El pedido aparece a los repartidores. Luis lo toma porque va hacia su lado.'};
+    case 'asignado':
+      if (!allReady(o)) return {role:'restaurante', text:'Ya hay repartidor, así que el restaurante recibe el pedido, pone su tiempo y marca “listo”.'};
+      return {role:'repartidor', text:'Todo está listo. El repartidor revisa productos y empaque y recoge.'};
+    case 'en_camino': return {role:'repartidor', text:'El repartidor entrega y cobra. El cliente ve en qué va su pedido.'};
+    case 'entregado': return {role:null, text:'¡Pedido entregado! El operador solo tuvo que aprobar el envío.'};
+    case 'rechazado': return {role:null, text:'El operador no tomó el pedido por estar fuera de zona.'};
+    case 'cancelado': return {role:null, text:'El cliente canceló antes de aceptar.'};
+  }
+}
+function badges(){
+  const o = S.order, b = {cliente:0, operador:0, restaurante:0, repartidor:0};
+  if (!o) return b;
+  if (o.status === 'por_aceptar' || (o.falta && !o.falta.decision)) b.cliente = 1;
+  if (o.status === 'por_aprobar') b.operador = 1;
+  if (o.status === 'asignado' && !allReady(o) && !(o.falta && !o.falta.decision)) b.restaurante = Object.values(o.rests).filter(r => r.status !== 'listo').length;
+  if (o.status === 'buscando' || (o.status === 'asignado' && allReady(o)) || o.status === 'en_camino') b.repartidor = 1;
+  return b;
+}
+
+/* ================= Render ================= */
+function render(){
+  const b = badges();
+  $('#tabs').innerHTML = ROLES.map(r => `<button class="tab" role="tab" aria-selected="${S.role===r.id}" data-act="role" data-arg="${r.id}"><i style="background:${r.color}"></i>${r.name}${b[r.id] ? `<span class="badge">${b[r.id]}</span>` : ''}</button>`).join('');
+  renderJourney();
+  $('#stage').innerHTML = ({cliente:vCliente, operador:vOperador, restaurante:vRestaurante, repartidor:vRepartidor})[S.role]();
+}
+function renderJourney(){
+  const i = stepIndex(), n = nextAction();
+  $('#journey').innerHTML = `
+    <h2>Recorrido de un pedido</h2>
+    <p class="sub">Sigue el pedido de pantalla en pantalla.</p>
+    <ol class="steps">${STEPS.map((s, k) => `<li class="${k < i ? 'done' : k === i ? 'now' : ''}"><span class="dot">${k < i ? '✓' : k + 1}</span><div><div class="t">${s.t}</div><div class="w">${s.w}</div></div></li>`).join('')}</ol>
+    <div class="next"><p>${esc(n.text)}</p>${n.role && n.role !== S.role ? `<button data-act="role" data-arg="${n.role}">Ir a ${ROLES.find(r => r.id === n.role).name} →</button>` : ''}</div>
+    <div class="demo">
+      <b>Controles de la demo</b>
+      <label><input type="checkbox" data-act="nuevo" ${S.nuevo ? 'checked' : ''} ${S.order ? 'disabled' : ''}> El cliente es nuevo</label>
+      <div class="row">
+        <button class="ghost" data-act="sample" ${S.order ? 'disabled' : ''}>Llenar un pedido de ejemplo</button>
+        <button class="ghost" data-act="reset">Empezar de nuevo</button>
+      </div>
+    </div>`;
+}
+const toastHtml = role => S.toast[role] ? `<div class="toast">${esc(S.toast[role])}</div>` : '';
+const phone = (inner, role) => `<div class="phone"><div class="notch"><span>12:52</span><span>●●● 5G</span></div><div class="scr" id="scr-${role}">${inner}</div>${toastHtml(role)}</div>`;
+const wide = (inner, role) => `<div class="wide">${inner}${toastHtml(role)}</div>`;
+
+/* ---------------- Cliente ---------------- */
+function vCliente(){
+  const o = S.order;
+  let inner;
+  if (o) inner = cStatus(o);
+  else inner = ({home:cHome, rest:cRest, cart:cCart, checkout:cCheckout})[S.cli.view]();
+  return phone(inner + (S.cli.sheet ? cSheet() : '') + (o && o.falta && !o.falta.decision ? cFalta(o) : ''), 'cliente');
+}
+function cartBar(){
+  if (!S.cart.length) return '';
+  const n = S.cart.reduce((a, l) => a + l.qty, 0);
+  return `<div class="cartbar"><button class="btn block" data-act="cv" data-arg="cart"><span>Ver pedido · ${n} ${n === 1 ? 'producto' : 'productos'}</span><span class="num">${mx(subtotal(S.cart))}</span></button></div>`;
+}
+function cHome(){
+  const list = RESTS.filter(r => S.cli.cat === 'todos' || r.cat === S.cli.cat);
+  return `
+  <div class="hero">
+    <div class="between"><span class="open">Abierto ahora</span><span class="small muted">📍 Entregamos en tu colonia</span></div>
+    <h2 style="margin-top:8px">¿Qué se te antoja hoy?</h2>
+    <p class="small muted" style="margin:4px 0 10px">Pide de varios lugares en un solo pedido.</p>
+    <div class="chips">${CATS.map(c => `<button class="chip" aria-pressed="${S.cli.cat === c.id}" data-act="cat" data-arg="${c.id}">${c.name}</button>`).join('')}</div>
+  </div>
+  <div class="pad stack">
+    ${S.cli.cat === 'todos' || S.cli.cat === 'corrida' ? `<div class="note blue"><b>Comida corrida de hoy</b> · ${esc(S.menuDia.segundo.join(', '))}. Actualizado ${S.menuDia.hora} por Fonda Doña Lupe.</div>` : ''}
+    ${list.map(r => `<button class="rest" data-act="open" data-arg="${r.id}"><div class="pic" style="background:${r.bg}">${r.emoji}</div><div><h4>${r.name}</h4><div class="small muted">${r.blurb}</div><div class="small muted">⏱ ${r.time}</div></div></button>`).join('')}
+  </div>${cartBar()}`;
+}
+function cRest(){
+  const r = rest(S.cli.rid);
+  return `
+  <div class="bar"><button class="back" data-act="cv" data-arg="home" aria-label="Regresar">‹</button><h3>${r.name}</h3></div>
+  <div style="background:${r.bg};padding:18px 16px;font-size:44px;text-align:center">${r.emoji}</div>
+  <div class="pad">
+    <div class="small muted">⏱ ${r.time} · ${r.blurb}</div>
+    ${r.id === 'lupe' ? `<div class="note blue" style="margin-top:10px"><b>Menú de hoy</b><br>1er tiempo: ${esc(S.menuDia.primer.join(', '))}<br>2º tiempo: ${esc(S.menuDia.segundo.join(', '))}</div>` : ''}
+    <div style="margin-top:6px">${ITEMS.filter(i => i.rid === r.id).map(i => {
+      const off = S.agotados[i.id];
+      return `<button class="item ${off ? 'off' : ''}" data-act="sheet" data-arg="${i.id}" ${off ? 'disabled' : ''}><div><h4>${i.name}</h4><div class="small muted">${esc(i.desc)}</div><div class="p num">${mx(i.price)}</div></div>${off ? '<span class="tag">Agotado</span>' : '<span class="add">+</span>'}</button>`;
+    }).join('')}</div>
+  </div>${cartBar()}`;
+}
+function cSheet(){
+  const sh = S.cli.sheet, i = item(sh.id);
+  const opts = (list, key) => list.map(v => `<button class="opt" aria-pressed="${sh[key] === v}" data-act="sopt" data-arg="${key}|${esc(v)}"><span class="r"></span>${esc(v)}</button>`).join('');
+  const price = (i.price + (sh.completo ? DESAYUNO_COMPLETO : 0)) * sh.qty;
+  const ok = i.kind !== 'corrida' || (sh.primer && sh.segundo);
+  return `<div class="sheet-bg" data-act="sclose"><div class="sheet" data-stop>
+    <div class="between"><h3>${i.name}</h3><button class="back" data-act="sclose" aria-label="Cerrar">✕</button></div>
+    <div class="small muted" style="margin-top:-6px">${esc(i.desc)}</div>
+    ${i.kind === 'corrida' ? `<div class="stack" style="gap:6px"><b>Primer tiempo <span class="tag red">Obligatorio</span></b>${opts(S.menuDia.primer, 'primer')}</div>
+      <div class="stack" style="gap:6px"><b>Segundo tiempo <span class="tag red">Obligatorio</span></b>${opts(S.menuDia.segundo, 'segundo')}</div>` : ''}
+    ${i.kind === 'desayuno' ? `<div class="stack" style="gap:6px"><b>¿Cómo lo quieres? <span class="tag red">Obligatorio</span></b>
+      <button class="opt" aria-pressed="${!sh.completo}" data-act="scomp" data-arg="0"><span class="r"></span><span>Solo el platillo</span></button>
+      <button class="opt" aria-pressed="${!!sh.completo}" data-act="scomp" data-arg="1"><span class="r"></span><span>Desayuno completo: café, jugo y fruta <b>+${mx(DESAYUNO_COMPLETO)}</b></span></button></div>` : ''}
+    <div class="between"><b>Cantidad</b><div class="qty"><button data-act="sqty" data-arg="-1">−</button><b class="num">${sh.qty}</b><button data-act="sqty" data-arg="1">+</button></div></div>
+    <button class="btn block" data-act="sadd" ${ok ? '' : 'disabled'}>${ok ? `Agregar · ${mx(price)}` : 'Elige primer y segundo tiempo'}</button>
+  </div></div>`;
+}
+function linesHtml(lines, removable){
+  const g = byRest(lines);
+  return Object.keys(g).map(rid => `<div class="card" style="padding:10px 12px"><div class="between"><b>${rest(rid).emoji} ${rest(rid).name}</b><span class="small muted num">${mx(subtotal(g[rid]))}</span></div>
+    ${g[rid].map(l => `<div class="line"><div><div>${l.qty} × ${l.name}</div>${lineDesc(l).map(d => `<div class="small muted">${esc(d)}</div>`).join('')}</div><div class="row"><span class="num">${mx(lineTotal(l))}</span>${removable ? `<button class="small" style="color:var(--chile)" data-act="rm" data-arg="${l.key}" aria-label="Quitar">✕</button>` : ''}</div></div>`).join('')}
+  </div>`).join('');
+}
+function cCart(){
+  if (!S.cart.length) return `<div class="bar"><button class="back" data-act="cv" data-arg="home">‹</button><h3>Tu pedido</h3></div><div class="pad"><div class="empty">Tu pedido está vacío.</div></div>`;
+  return `
+  <div class="bar"><button class="back" data-act="cv" data-arg="home" aria-label="Regresar">‹</button><h3>Tu pedido</h3></div>
+  <div class="pad stack">
+    ${linesHtml(S.cart, true)}
+    <button class="ghost" data-act="cv" data-arg="home">+ Agregar de otro lugar</button>
+    <div class="line"><span>Comida</span><b class="num">${mx(subtotal(S.cart))}</b></div>
+    <div class="line muted"><span>Envío</span><span>Te lo confirmamos antes de que salga</span></div>
+  </div>
+  <div class="cartbar"><button class="btn block" data-act="cv" data-arg="checkout">Continuar</button></div>`;
+}
+function cCheckout(){
+  const f = S.form;
+  return `
+  <div class="bar"><button class="back" data-act="cv" data-arg="cart" aria-label="Regresar">‹</button><h3>¿A dónde lo llevamos?</h3></div>
+  <div class="pad stack">
+    <label class="field"><span>Nombre</span><input data-f="nombre" value="${esc(f.nombre)}"></label>
+    <label class="field"><span>Teléfono</span><input data-f="tel" value="${esc(f.tel)}" inputmode="tel"></label>
+    <label class="field"><span>Colonia</span><select data-f="colonia">${COLONIAS.map(c => `<option value="${c.id}" ${f.colonia === c.id ? 'selected' : ''}>${c.name}</option>`).join('')}</select></label>
+    <label class="field"><span>Calle y número</span><input data-f="calle" value="${esc(f.calle)}"></label>
+    <label class="field"><span>¿Cómo encontrarte? (opcional)</span><input data-f="refs" value="${esc(f.refs)}"></label>
+    <label class="row small"><input type="checkbox" data-f="privada" ${f.privada ? 'checked' : ''}> Es privada o fraccionamiento con caseta</label>
+    <button class="btn line block" data-act="ubic">${f.ubicacion ? '✓ Ubicación compartida' : '📍 Compartir mi ubicación'}</button>
+    <div class="field"><span>¿Cómo pagas?</span><div class="seg">
+      <button aria-pressed="${f.pago === 'efectivo'}" data-act="pago" data-arg="efectivo">💵 Efectivo</button>
+      <button aria-pressed="${f.pago === 'transferencia'}" data-act="pago" data-arg="transferencia">🏦 Transferencia</button></div></div>
+    ${f.pago === 'efectivo' ? `<label class="field"><span>¿Con cuánto pagas? (opcional)</span><input data-f="cambio" value="${esc(f.cambio)}" placeholder="Ej. $500" inputmode="numeric"></label>` : ''}
+    <div class="note">Al enviar tu pedido <b>ya no se pueden agregar productos</b>. Si se te antoja algo más, haz otro pedido.</div>
+    <div class="line"><span>Comida</span><b class="num">${mx(subtotal(S.cart))}</b></div>
+    <button class="btn block" data-act="send">Enviar pedido</button>
+    <p class="small muted" style="margin:0;text-align:center">Te confirmamos el costo de envío antes de prepararlo.</p>
+  </div>`;
+}
+function cStatus(o){
+  const c = col(o.colonia), sub = subtotal(o.lines);
+  const head = `<div class="bar"><h3>Pedido #${o.id}</h3><span class="tag ${o.status === 'entregado' ? 'ok' : o.status === 'rechazado' || o.status === 'cancelado' ? 'red' : 'warn'}">${({por_aprobar:'Por confirmar', por_aceptar:'Confirma tu envío', buscando:'Confirmado', asignado:'En preparación', en_camino:'En camino', entregado:'Entregado', rechazado:'No disponible', cancelado:'Cancelado'})[o.status]}</span></div>`;
+  let body = '';
+  if (o.status === 'por_aprobar'){
+    body = `<div class="card" style="text-align:center"><div class="spin"></div><h3 style="font-size:16px">Espera la confirmación con el costo de envío</h3><p class="small muted" style="margin:6px 0 0">Estamos revisando tu pedido. Te avisamos aquí en un momento.</p></div>`;
+  } else if (o.status === 'por_aceptar'){
+    body = `<div class="card stack">
+      <h3 style="font-size:16px">Tu pedido está listo para confirmarse</h3>
+      <div><div class="line"><span>Comida</span><span class="num">${mx(sub)}</span></div>
+      <div class="line"><span>Envío a ${esc(c.name)}</span><span class="num">${mx(o.envio)}</span></div>
+      <hr><div class="line"><b>Total</b><span class="total num">${mx(orderTotal(o))}</span></div></div>
+      ${o.anticipo ? `<div class="note"><b>Te pedimos un anticipo de ${mx(o.anticipo)}</b> por transferencia para empezar a prepararlo.<br>Banco Ejemplo · CLABE 0123 4567 8901 2345 67 · La Calle del Hambre</div>
+        <button class="btn line block" data-act="comprobante">${o.comprobante ? '✓ Comprobante enviado' : '📎 Subir comprobante'}</button>` : ''}
+      <button class="btn block" data-act="accept" ${o.anticipo && !o.comprobante ? 'disabled' : ''}>Aceptar y pedir</button>
+      <button class="btn line block" data-act="cancel">Cancelar</button>
+    </div>`;
+  } else if (o.status === 'rechazado'){
+    body = `<div class="card"><h3 style="font-size:16px">Por ahora no llegamos a ${esc(c.name)}</h3><p class="small muted">Lo sentimos. Tu pedido no se preparó y no se te cobró nada.</p></div>`;
+  } else if (o.status === 'cancelado'){
+    body = `<div class="card"><h3 style="font-size:16px">Pedido cancelado</h3><p class="small muted">No se preparó nada.</p></div>`;
+  } else {
+    const r = o.rider ? rider(o.rider) : null, k = {buscando:0, asignado: allReady(o) ? 2 : 1, en_camino:3, entregado:4}[o.status];
+    const tl = [['Pedido confirmado', 'Ya no se pueden agregar productos'], ['Repartidor asignado', r ? `${r.name} va por tu pedido` : 'Buscando repartidor…'], ['Preparando', prepText(o)], ['En camino', r ? `${r.name} va a ${esc(c.name)}` : ''], ['Entregado', '¡Buen provecho!']];
+    body = `${o.status === 'entregado' ? `<div class="card" style="text-align:center;background:var(--ok-soft);border-color:#BFE3D2"><div style="font-size:34px">🎉</div><h3 style="font-size:17px">¡Buen provecho, ${esc(o.nombre.split(' ')[0])}!</h3><p class="small muted" style="margin:4px 0 0">Gracias por pedir en La Calle del Hambre.</p></div>` : `<div class="map"><span class="pin"></span><span class="moto">🛵</span></div>`}
+      <div class="card"><ol class="timeline">${tl.map((t, j) => `<li class="${j < k || o.status === 'entregado' ? 'done' : j === k ? 'now' : ''}"><span class="b"></span><div><div class="t">${t[0]}</div><div class="small muted">${t[1]}</div></div></li>`).join('')}</ol></div>
+      ${r && o.status !== 'entregado' ? `<div class="card between"><div><b>${r.name}</b><div class="small muted">Tu repartidor</div></div><button class="btn line sm">📞 Llamar</button></div>` : ''}`;
+  }
+  const summary = `<details class="card"><summary style="font-weight:600;cursor:pointer">Ver mi pedido</summary><div class="stack" style="margin-top:10px">${linesHtml(o.lines)}
+    <div class="small muted">📍 ${esc(o.calle)}, ${esc(c.name)} · ${o.pago === 'efectivo' ? '💵 Efectivo' : '🏦 Transferencia'}</div></div></details>`;
+  return head + `<div class="pad stack">${body}${summary}${['entregado','rechazado','cancelado'].includes(o.status) ? '<button class="btn dark block" data-act="reset">Hacer otro pedido</button>' : ''}</div>`;
+}
+function prepText(o){
+  return Object.entries(o.rests).map(([rid, r]) => `${rest(rid).name}: ${r.status === 'nuevo' ? 'recibido' : r.status === 'preparando' ? 'preparando' + (r.tiempo ? ` (${r.tiempo})` : '') : r.status === 'listo' ? 'listo' : 'recogido'}`).join(' · ');
+}
+function cFalta(o){
+  const f = o.falta, alts = ITEMS.filter(i => i.rid === f.rid && i.id !== f.itemId && !S.agotados[i.id] && !i.kind);
+  return `<div class="sheet-bg"><div class="sheet" data-stop>
+    <span class="tag red" style="justify-self:start">Necesitamos tu respuesta</span>
+    <h3>${rest(f.rid).name} se quedó sin ${esc(f.name)}</h3>
+    <p class="small muted" style="margin:0">Lo demás ya se está preparando. Elige qué hacemos. Si no respondes en 3 minutos, tu pedido sale sin ese producto.</p>
+    ${alts.map(a => `<button class="opt" data-act="falta" data-arg="cambio|${a.id}"><span class="r"></span><span style="flex:1">Cambiar por ${a.name}</span><b class="num">${mx(a.price)}</b></button>`).join('')}
+    <button class="btn line block" data-act="falta" data-arg="quitar|">Quitarlo de mi pedido</button>
+  </div></div>`;
+}
+
+/* ---------------- Operador ---------------- */
+function vOperador(){
+  const o = S.order, b = badges();
+  const enCurso = o && ['buscando','asignado','en_camino'].includes(o.status) ? 1 : 0;
+  const exc = opExceptions();
+  const nav = [['aprobar', 'Por aprobar', b.operador], ['curso', 'En curso', enCurso], ['excepciones', 'Excepciones', exc.length], ['tabulador', 'Tabulador de envíos', 0]];
+  const main = ({aprobar:opAprobar, curso:opCurso, excepciones:opExcepciones, tabulador:opTabulador})[S.op.tab]();
+  const done = SEED_DONE + (o && o.status === 'entregado' ? 1 : 0), envios = SEED_ENVIOS + (o && o.status === 'entregado' ? o.envio : 0);
+  return wide(`<div class="app">
+    <nav class="side"><div class="who">Panel del operador</div>${nav.map(n => `<button class="navb" aria-current="${S.op.tab === n[0]}" data-act="optab" data-arg="${n[0]}"><span>${n[1]}</span>${n[2] ? `<span class="badge">${n[2]}</span>` : ''}</button>`).join('')}</nav>
+    <section class="main">
+      <div class="kpis">
+        <div class="kpi"><b class="num">${b.operador}</b><span>Por aprobar</span></div>
+        <div class="kpi"><b class="num">${4 + enCurso}</b><span>En curso</span></div>
+        <div class="kpi"><b class="num">${done}</b><span>Entregados hoy</span></div>
+        <div class="kpi"><b class="num">${mx(envios)}</b><span>Envíos de hoy</span></div>
+      </div>
+      ${main}
+    </section></div>`, 'operador');
+}
+function opAprobar(){
+  const o = S.order;
+  if (!o || o.status !== 'por_aprobar') return `<div class="empty">No hay pedidos por aprobar.<br><span class="small">Cuando un cliente envíe su pedido, aparece aquí con el envío y el anticipo ya sugeridos.</span></div>`;
+  const c = col(o.colonia), sg = o.sug, e = S.op.edit;
+  return `<div class="cols">
+    <div class="card stack">
+      <div class="between"><h3 style="font-size:16px">Pedido #${o.id}</h3><span class="small muted">hace 1 min</span></div>
+      <div class="row" style="flex-wrap:wrap;gap:6px"><b>${esc(o.nombre)}</b>${o.nuevo ? '<span class="tag warn">Cliente nuevo</span>' : '<span class="tag ok">Cliente frecuente</span>'}<span class="small muted">${esc(o.tel)}</span></div>
+      <div class="small">📍 ${esc(o.calle)}, <b>${esc(c.name)}</b> · ${c.fuera ? '<span class="tag red">Fuera de zona</span>' : `<span class="tag">Va al ${c.zona}</span>`} ${o.privada ? '<span class="tag">Privada</span>' : ''}${o.refs ? `<div class="muted">${esc(o.refs)}</div>` : ''}</div>
+      ${linesHtml(o.lines)}
+      <div class="line"><span>Comida</span><b class="num">${mx(subtotal(o.lines))}</b></div>
+      <div class="small muted">Paga con ${o.pago}${o.cambio ? ` · trae ${esc(o.cambio)}` : ''}</div>
+    </div>
+    <div class="stack">
+      ${c.fuera ? `<div class="note red"><b>Fuera de zona.</b> Normalmente no se atiende: una hora de un repartidor equivale a unos 4 pedidos cercanos. Puedes rechazarlo o aceptarlo con envío especial.</div>` : ''}
+      <div class="card stack">
+        <div class="between"><b>Costo de envío</b><span class="tag">Sugerido ${mx(sg.envio)}</span></div>
+        <div class="small">${sg.lines.map(l => `<div class="line"><span class="muted">${esc(l[0])}</span><span class="num">${l[1] > 0 && l !== sg.lines[0] ? '+' : ''}${mx(l[1])}</span></div>`).join('')}</div>
+        <div class="money"><button data-act="env" data-arg="-5">−</button><input data-op="envio" value="${e.envio}" inputmode="numeric" aria-label="Envío"><button data-act="env" data-arg="5">+</button>${e.envio !== sg.envio ? '<span class="tag warn">Ajustado</span>' : ''}</div>
+        <div class="small muted">¿Lo ajustas? Tu criterio manda: por ejemplo, cobrar menos a quien lo necesita.</div>
+      </div>
+      <div class="card stack">
+        <div class="between"><b>Anticipo</b><button class="switch" role="switch" aria-checked="${e.ant}" data-act="ant" aria-label="Pedir anticipo"></button></div>
+        ${sg.reasons.length ? `<div class="small"><span class="tag warn">Sugerido</span> ${sg.reasons.join(' · ')}</div>` : '<div class="small muted">No aplica: cliente frecuente o pedido chico.</div>'}
+        ${e.ant ? `<div class="money"><button data-act="antv" data-arg="-50">−</button><input data-op="anticipo" value="${e.anticipo}" inputmode="numeric" aria-label="Anticipo"><button data-act="antv" data-arg="50">+</button></div>` : ''}
+      </div>
+      <div class="line"><b>Total para el cliente</b><span class="total num">${mx(subtotal(o.lines) + e.envio)}</span></div>
+      <button class="btn dark block" data-act="approve">Aprobar y avisar al cliente</button>
+      <button class="btn line block" data-act="reject">${c.fuera ? 'Rechazar: fuera de zona' : 'Rechazar'}</button>
+    </div>
+  </div>`;
+}
+function opCurso(){
+  const o = S.order;
+  const live = o && ['buscando','asignado','en_camino'].includes(o.status) ? [[`#${o.id}`, o.nombre, col(o.colonia).name, o.rider ? rider(o.rider).name : '—', ({buscando:'Buscando repartidor', asignado: allReady(o) ? 'Listo para recoger' : 'En preparación', en_camino:'En camino'})[o.status], true]] : [];
+  const seed = [['#1044', 'Jorge R.', 'Colinas', 'Carlos', 'En camino'], ['#1045', 'Ana M.', 'Atlanta', 'Luis', 'Entregando'], ['#1046', 'Oficina Grupo Sol', 'Unidad Militar', 'Carlos', 'En preparación'], ['#1047', 'Rosa T.', 'Atlanta', 'Luis', 'Listo para recoger']];
+  return `<div class="card"><h3 style="font-size:15px;margin-bottom:6px">Pedidos en curso</h3><table><thead><tr><th>Pedido</th><th>Cliente</th><th>Colonia</th><th>Repartidor</th><th>Estado</th></tr></thead><tbody>
+    ${live.concat(seed).map(r => `<tr${r[5] ? ' style="background:var(--warn-soft)"' : ''}><td><b>${r[0]}</b></td><td>${esc(r[1])}</td><td>${r[2]}</td><td>${r[3]}</td><td>${r[4]}</td></tr>`).join('')}
+  </tbody></table><p class="small muted" style="margin:8px 0 0">Aquí solo miras. Cada quien avanza su parte en su app.</p></div>`;
+}
+function opExceptions(){
+  const o = S.order, x = [];
+  if (o && o.status === 'buscando') x.push('nadie');
+  if (o && o.falta && !o.falta.decision) x.push('falta');
+  return x;
+}
+function opExcepciones(){
+  const o = S.order, x = opExceptions();
+  if (!x.length) return `<div class="empty">Sin excepciones. 👌<br><span class="small">Aquí aparece un pedido solo si se atora: nadie lo ha tomado o el cliente no responde.</span></div>`;
+  return x.map(k => k === 'nadie' ? `<div class="card stack"><div class="between"><b>#${o.id} · Aún sin repartidor</b><span class="tag warn">Esperando</span></div><p class="small muted" style="margin:0">Si en unos minutos nadie lo toma, asígnalo tú.</p><div class="row">${RIDERS.map(r => `<button class="btn line sm" data-act="assign" data-arg="${r.id}">Asignar a ${r.name} (${r.zona})</button>`).join('')}</div></div>`
+    : `<div class="card stack"><div class="between"><b>#${o.id} · Falta “${esc(o.falta.name)}”</b><span class="tag red">Cliente sin responder</span></div><p class="small muted" style="margin:0">El cliente ya recibió el aviso en la app. Si no responde, el pedido sale sin ese producto.</p><div class="row"><button class="btn line sm">📞 Llamar a ${esc(o.nombre.split(' ')[0])}</button><button class="btn line sm" data-act="falta" data-arg="quitar|">Enviar sin el producto</button></div></div>`).join('');
+}
+function opTabulador(){
+  return `<div class="card"><h3 style="font-size:15px;margin-bottom:6px">Tabulador de envíos</h3><table><thead><tr><th>Colonia</th><th>Zona</th><th>Envío</th><th>Nota</th></tr></thead><tbody>
+    ${COLONIAS.map(c => `<tr><td>${c.name}</td><td>${c.zona}</td><td class="num">${c.fuera ? 'Especial' : mx(c.envio)}</td><td class="muted">${c.acceso || (c.fuera ? 'Normalmente no se atiende' : '')}</td></tr>`).join('')}
+  </tbody></table><p class="small muted" style="margin:8px 0 0">Reglas: +$10 en pedidos de más de $1,000 · +$5 si es privada sin acceso registrado · anticipo a clientes nuevos con más de $300 y a pedidos caros. Montos de ejemplo: se llenan con el tabulador real.</p></div>`;
+}
+
+/* ---------------- Restaurante ---------------- */
+function vRestaurante(){
+  const r = rest(S.res.rid), o = S.order;
+  const live = o && o.rests[r.id] && ['asignado','en_camino','entregado'].includes(o.status) ? o : null;
+  const activos = (SEED_ACTIVE[r.id] || 0) + (live && ['nuevo','preparando','listo'].includes(o.rests[r.id].status) ? 1 : 0);
+  const pend = id => o && o.rests[id] && o.status === 'asignado' && !['listo','recogido'].includes(o.rests[id].status) ? 1 : 0;
+  const main = S.res.tab === 'pedidos' ? resPedidos(r, live, activos) : resMenu(r);
+  return wide(`<div class="app">
+    <nav class="side"><div class="who">${r.emoji} ${r.name}</div>
+      <button class="navb" aria-current="${S.res.tab === 'pedidos'}" data-act="restab" data-arg="pedidos"><span>Pedidos</span>${pend(r.id) ? '<span class="badge">1</span>' : ''}</button>
+      <button class="navb" aria-current="${S.res.tab === 'menu'}" data-act="restab" data-arg="menu"><span>${r.id === 'lupe' ? 'Menú del día y agotados' : 'Menú y agotados'}</span></button>
+      <div style="margin-top:auto;padding:10px 8px 0;font-size:11.5px;color:#A79F94">Ver como otro restaurante:</div>
+      ${RESTS.map(x => x.id !== r.id ? `<button class="navb" data-act="resid" data-arg="${x.id}" style="font-weight:500;font-size:12.5px"><span>${x.emoji} ${x.name}</span>${pend(x.id) ? '<span class="badge">1</span>' : ''}</button>` : '').join('')}
+    </nav>
+    <section class="main">${main}</section></div>`, 'restaurante');
+}
+function resPedidos(r, live, activos){
+  const o = S.order, st = live ? o.rests[r.id] : null;
+  const seedCards = Array.from({length: SEED_ACTIVE[r.id] || 0}, (_, k) => {
+    const s = [['#1046', 'Carlos', 'En preparación'], ['#1047', 'Luis', 'Listo'], ['#1044', 'Carlos', 'Recogido']][k] || ['#1043', 'Carlos', 'Listo'];
+    return `<div class="ticket" style="opacity:.7"><div class="between"><b>${s[0]}</b><span class="tag">${s[2]}</span></div><div class="small">Recoge: <b>${s[1]}</b></div></div>`;
+  }).join('');
+  let liveCard = '';
+  if (live){
+    const lines = o.lines.filter(l => l.rid === r.id);
+    liveCard = `<div class="ticket live">
+      <div class="between"><div><span class="tag ok">Nuevo</span> <b style="margin-left:6px">Pedido #${o.id}</b></div><span class="small muted">${({nuevo:'Recibido', preparando:'Preparando', listo:'Listo', recogido:'Recogido'})[st.status]}</span></div>
+      <div class="between" style="background:var(--soft);border-radius:12px;padding:10px 12px"><span class="small muted">Recoge</span><span class="pick">${rider(o.rider).name} 🛵</span></div>
+      <div>${lines.map(l => `<div class="line" style="border-bottom:1px solid var(--line);padding:8px 0"><div><b>${l.qty} × ${l.name}</b>${lineDesc(l).map(d => `<div class="small">${esc(d)}</div>`).join('')}</div></div>`).join('')}</div>
+      <p class="small muted" style="margin:0">Solo ves lo que te toca preparar. La dirección y el pago los ve el repartidor.</p>
+      ${o.falta && o.falta.rid === r.id ? `<div class="note ${o.falta.decision ? 'blue' : ''}">${o.falta.decision ? `El cliente respondió: <b>${esc(o.falta.decision)}</b>` : `Avisamos al cliente que falta <b>${esc(o.falta.name)}</b>. Prepara lo demás.`}</div>` : ''}
+      ${['nuevo','preparando'].includes(st.status) ? `
+        <div><div class="small" style="font-weight:600;margin-bottom:6px">Tiempo de entrega</div><div class="slots">${['Rápido','15 min','25 min','40 min'].map(t => `<button class="chip" aria-pressed="${st.tiempo === t}" data-act="tiempo" data-arg="${t}">${t}</button>`).join('')}</div></div>
+        ${S.res.faltaPick ? `<div class="stack" style="gap:6px"><b class="small">¿Qué producto falta?</b>${lines.map(l => `<button class="opt" data-act="faltaset" data-arg="${l.key}"><span class="r"></span>${l.name}</button>`).join('')}<button class="ghost" data-act="faltapick">Cancelar</button></div>` : ''}
+        <div class="row" style="flex-wrap:wrap">
+          <button class="btn ok" data-act="listo" ${o.falta && !o.falta.decision ? 'disabled' : ''}>✓ Listo para recoger</button>
+          ${!o.falta && !S.res.faltaPick ? '<button class="btn line" data-act="faltapick">Falta un producto</button>' : ''}
+        </div>` : st.status === 'listo' ? `<div class="note blue">Listo. Entrégalo a <b>${rider(o.rider).name}</b> y revisa el nombre de quien recoge.</div>` : `<div class="note blue">Recogido por ${rider(o.rider).name}.</div>`}
+    </div>`;
+  }
+  const waiting = !live && o && o.rests[r.id] && ['por_aprobar','por_aceptar','buscando'].includes(o.status);
+  return `<div class="between"><h3 style="font-size:17px">Pedidos de hoy</h3><span class="tag ${activos >= 5 ? 'red' : 'dark'}">${activos} de 5 activos</span></div>
+    ${liveCard || `<div class="empty">${waiting ? 'Hay un pedido en camino para ti. Te llega en cuanto un repartidor lo tome.' : 'Sin pedidos nuevos.'}<br><span class="small">Los pedidos te llegan cuando ya hay repartidor asignado, como hoy.</span></div>`}
+    <div class="stack"><b class="small muted">Otros pedidos activos</b>${seedCards || '<span class="small muted">Ninguno.</span>'}</div>`;
+}
+function resMenu(r){
+  const md = S.menuDia;
+  return `${r.id === 'lupe' ? `<div class="card stack">
+      <div class="between"><h3 style="font-size:16px">Comida corrida de hoy</h3><span class="small muted">Publicado ${md.hora}</span></div>
+      <label class="field"><span>Primer tiempo (separa con comas)</span><input data-menu="primer" value="${esc(md.primer.join(', '))}"></label>
+      <label class="field"><span>Segundo tiempo (separa con comas)</span><input data-menu="segundo" value="${esc(md.segundo.join(', '))}"></label>
+      <button class="btn ok" data-act="publish" style="justify-self:start">Publicar menú del día</button>
+      <p class="small muted" style="margin:0">Súbelo antes de la 1 pm. Los clientes lo ven al momento, sin mandarlo por WhatsApp.</p>
+    </div>` : ''}
+    <div class="card"><h3 style="font-size:16px;margin-bottom:4px">Disponibles hoy</h3><p class="small muted" style="margin:0 0 6px">Lo que marques como agotado ya no se puede pedir.</p>
+      ${ITEMS.filter(i => i.rid === r.id).map(i => `<div class="menu-row"><div><b>${i.name}</b> <span class="small muted num">${mx(i.price)}</span></div><div class="row"><span class="small ${S.agotados[i.id] ? 'muted' : ''}">${S.agotados[i.id] ? 'Agotado' : 'Disponible'}</span><button class="switch" role="switch" aria-checked="${!S.agotados[i.id]}" data-act="agot" data-arg="${i.id}" aria-label="${i.name} disponible"></button></div></div>`).join('')}
+    </div>`;
+}
+
+/* ---------------- Repartidor ---------------- */
+function vRepartidor(){
+  const o = S.order, me = rider(myRider());
+  const mine = o && o.rider === me.id && ['asignado','en_camino','entregado'].includes(o.status);
+  const tab = S.rep.tab;
+  const inner = `
+  <div class="bar"><div style="flex:1"><h3>Hola, ${me.name}</h3><div class="small muted">Zona ${me.zona} · <span class="open" style="font-size:11.5px">Disponible</span></div></div></div>
+  <div class="pad" style="padding-bottom:4px"><div class="seg"><button aria-pressed="${tab === 'disponibles'}" data-act="reptab" data-arg="disponibles">Disponibles${o && o.status === 'buscando' ? ' · 1' : ''}</button><button aria-pressed="${tab === 'mio'}" data-act="reptab" data-arg="mio">Mi pedido${mine && o.status !== 'entregado' ? ' · 1' : ''}</button></div></div>
+  <div class="pad stack">${tab === 'disponibles' ? repDisponibles(o, mine) : repMio(o, mine)}</div>`;
+  return phone(inner, 'repartidor');
+}
+function repDisponibles(o, mine){
+  const cards = [];
+  if (o && o.status === 'buscando'){
+    const c = col(o.colonia), mySide = c.zona === rider(myRider()).zona;
+    cards.push(`<div class="card stack" style="border:2px solid ${mySide ? 'var(--rep)' : 'var(--line)'}">
+      <div class="between"><b>#${o.id} · ${esc(c.name)}</b>${mySide ? `<span class="tag warn">De tu lado · ${c.zona}</span>` : `<span class="tag">Va al ${c.zona}</span>`}</div>
+      <div class="small">Recoger en: ${Object.keys(o.rests).map(id => `<b>${rest(id).name}</b>`).join(', ')}</div>
+      <div class="small muted">${o.lines.reduce((a, l) => a + l.qty, 0)} productos · Envío ${mx(o.envio)} · ${o.pago === 'efectivo' ? 'Cobrar en efectivo' : 'Transferencia'}</div>
+      <button class="btn block" data-act="take" ${mine ? 'disabled' : ''}>Tomar pedido</button>
+    </div>`);
+  }
+  cards.push(`<div class="card" style="opacity:.6"><div class="between"><b>#1046 · Unidad Militar</b><span class="tag">Va al Sur</span></div><div class="small muted">Lo tomó Carlos</div></div>`);
+  return (o && o.status === 'buscando' ? '' : `<div class="empty">No hay pedidos nuevos por ahora.</div>`) + cards.join('') + `<p class="small muted" style="margin:0">Toma los que van hacia tu lado. Puedes tener uno a la vez: el siguiente se toma al entregar.</p>`;
+}
+function repMio(o, mine){
+  if (!mine) return `<div class="empty">No traes pedido. Toma uno en “Disponibles”.</div>`;
+  const c = col(o.colonia);
+  if (o.status === 'entregado') return `<div class="card" style="text-align:center;background:var(--ok-soft)"><div style="font-size:30px">✅</div><b>Pedido #${o.id} entregado</b><div class="small muted">Ya puedes tomar otro.</div></div>`;
+  const ch = S.rep.checks, toCollect = orderTotal(o) - (o.anticipo || 0);
+  const picks = Object.entries(o.rests).map(([rid, st]) => `<div class="card stack">
+      <div class="between"><b>${rest(rid).emoji} ${rest(rid).name}</b><span class="tag ${st.status === 'listo' ? 'ok' : st.status === 'recogido' ? 'dark' : 'warn'}">${({nuevo:'Recibido', preparando:'Preparando' + (st.tiempo ? ' · ' + st.tiempo : ''), listo:'Listo', recogido:'Recogido'})[st.status]}</span></div>
+      ${o.lines.filter(l => l.rid === rid).map(l => `<div class="small">${l.qty} × ${l.name}${lineDesc(l).length ? ` <span class="muted">(${esc(lineDesc(l).join(' · '))})</span>` : ''}</div>`).join('')}
+      ${st.status === 'listo' ? `
+        <label class="row small"><input type="checkbox" data-act="chk" data-arg="${rid}|prod" ${ch[rid + '|prod'] ? 'checked' : ''}> Revisé cada producto</label>
+        <label class="row small"><input type="checkbox" data-act="chk" data-arg="${rid}|emp" ${ch[rid + '|emp'] ? 'checked' : ''}> Empaque bien cerrado, sin apilar lo que se aplasta</label>
+        <button class="btn ok block" data-act="pick" data-arg="${rid}" ${ch[rid + '|prod'] && ch[rid + '|emp'] ? '' : 'disabled'}>Recogí</button>` : ''}
+    </div>`).join('');
+  return `${o.falta && !o.falta.decision ? `<div class="note red">Falta “${esc(o.falta.name)}”. Esperando la respuesta del cliente en la app.</div>` : ''}
+    <b class="small muted">1. Recoger</b>${picks}
+    <b class="small muted">2. Entregar</b>
+    <div class="card stack">
+      <div><b>${esc(o.nombre)}</b><div class="small">${esc(o.calle)}, ${esc(c.name)}</div>${o.refs ? `<div class="small muted">${esc(o.refs)}</div>` : ''}${o.privada ? '<div class="small"><span class="tag warn">Privada: pide que te abran</span></div>' : ''}</div>
+      <div class="map" style="height:110px"><span class="pin"></span><span class="moto">🛵</span></div>
+      <div class="row"><button class="btn line sm">📞 Llamar</button><button class="btn line sm">🗺 Abrir mapa</button></div>
+      <div class="note ${o.pago === 'efectivo' ? '' : 'blue'}">${o.pago === 'efectivo' ? `<b>Cobra ${mx(toCollect)} en efectivo</b>${o.cambio ? ` · trae ${esc(o.cambio)}` : ''}` : `<b>Pago por transferencia</b>${o.anticipo ? ` · anticipo de ${mx(o.anticipo)} recibido` : ''}. Confirma que llegue el resto: ${mx(toCollect)}.`}</div>
+      <button class="btn block" data-act="deliver" ${o.status === 'en_camino' ? '' : 'disabled'}>Entregado y cobrado</button>
+      ${o.status !== 'en_camino' ? '<p class="small muted" style="margin:0;text-align:center">Se activa cuando recojas todo.</p>' : ''}
+    </div>`;
+}
+
+/* ================= Acciones ================= */
+function addLine(l){
+  const same = S.cart.find(x => x.id === l.id && x.completo === l.completo && x.primer === l.primer && x.segundo === l.segundo);
+  if (same) same.qty += l.qty; else S.cart.push({...l, key: 'k' + Math.random().toString(36).slice(2, 8)});
+}
+const A = {
+  role: v => { S.role = v; },
+  nuevo: () => { S.nuevo = !S.nuevo; },
+  reset: () => { S = fresh(); },
+  sample: () => {
+    S.cart = [];
+    addLine({id:'corrida', rid:'lupe', name:'Comida corrida', price:95, kind:'corrida', qty:2, primer:S.menuDia.primer[0], segundo:S.menuDia.segundo[0]});
+    addLine({id:'pastor', rid:'guero', name:'Tacos al pastor', price:75, qty:2});
+    addLine({id:'chila', rid:'esquina', name:'Chilaquiles verdes', price:85, kind:'desayuno', qty:1, completo:true});
+    addLine({id:'refresco', rid:'tienda', name:'Refresco 600 ml', price:25, qty:3});
+    S.role = 'cliente'; S.cli.view = 'cart';
+  },
+  cat: v => { S.cli.cat = v; },
+  open: v => { S.cli.rid = v; S.cli.view = 'rest'; },
+  cv: v => { S.cli.view = v; S.cli.sheet = null; },
+  sheet: v => { S.cli.sheet = {id:v, qty:1, completo:false, primer:null, segundo:null}; },
+  sclose: () => { S.cli.sheet = null; },
+  sopt: v => { const [k, val] = v.split('|'); S.cli.sheet[k] = val; },
+  scomp: v => { S.cli.sheet.completo = v === '1'; },
+  sqty: v => { S.cli.sheet.qty = Math.max(1, S.cli.sheet.qty + Number(v)); },
+  sadd: () => { const sh = S.cli.sheet, i = item(sh.id); addLine({id:i.id, rid:i.rid, name:i.name, price:i.price, kind:i.kind, qty:sh.qty, completo:i.kind === 'desayuno' ? sh.completo : undefined, primer:sh.primer, segundo:sh.segundo}); S.cli.sheet = null; toast('cliente', `Agregaste ${i.name}`); },
+  rm: v => { S.cart = S.cart.filter(l => l.key !== v); },
+  ubic: () => { S.form.ubicacion = !S.form.ubicacion; },
+  pago: v => { S.form.pago = v; },
+  send: () => {
+    const f = S.form;
+    const o = {id: nextId++, lines: S.cart.map(l => ({...l})), ...f, nuevo: S.nuevo, status:'por_aprobar', rests:{}, rider:null, falta:null};
+    Object.keys(byRest(o.lines)).forEach(rid => o.rests[rid] = {status:'nuevo', tiempo:null});
+    o.sug = suggest(o);
+    S.order = o; S.cart = [];
+    S.op.tab = 'aprobar'; S.op.edit = {envio:o.sug.envio, ant:o.sug.anticipo > 0, anticipo:o.sug.anticipo || Math.round(subtotal(o.lines) * .5 / 10) * 10};
+    S.res.rid = Object.keys(o.rests)[0];
+    toast('cliente', 'Pedido enviado. Espera la confirmación con el costo de envío.');
+  },
+  optab: v => { S.op.tab = v; },
+  env: v => { S.op.edit.envio = Math.max(0, S.op.edit.envio + Number(v)); },
+  ant: () => { S.op.edit.ant = !S.op.edit.ant; },
+  antv: v => { S.op.edit.anticipo = Math.max(0, S.op.edit.anticipo + Number(v)); },
+  approve: () => { const o = S.order, e = S.op.edit; o.envio = e.envio; o.anticipo = e.ant ? e.anticipo : 0; o.status = 'por_aceptar'; toast('operador', `Aprobado. Se avisó al cliente: envío ${mx(o.envio)}.`); },
+  reject: () => { S.order.status = 'rechazado'; toast('operador', 'Pedido rechazado. Se avisó al cliente.'); },
+  comprobante: () => { S.order.comprobante = true; },
+  accept: () => { S.order.status = 'buscando'; toast('cliente', '¡Listo! Ya buscamos a tu repartidor.'); },
+  cancel: () => { S.order.status = 'cancelado'; },
+  reptab: v => { S.rep.tab = v; },
+  take: () => { S.order.rider = ME_RIDER; S.order.status = 'asignado'; S.rep.tab = 'mio'; toast('repartidor', 'Es tuyo. Ya avisamos a los restaurantes.'); },
+  assign: v => { S.order.rider = v; S.order.status = 'asignado'; toast('operador', `Asignado a ${rider(v).name}.`); },
+  restab: v => { S.res.tab = v; },
+  resid: v => { S.res.rid = v; S.res.faltaPick = false; },
+  tiempo: v => { const st = S.order.rests[S.res.rid]; st.tiempo = v; st.status = 'preparando'; },
+  faltapick: () => { S.res.faltaPick = !S.res.faltaPick; },
+  faltaset: v => { const l = S.order.lines.find(x => x.key === v); S.order.falta = {rid:l.rid, key:l.key, itemId:l.id, name:l.name, decision:null}; S.res.faltaPick = false; const st = S.order.rests[l.rid]; if (st.status === 'nuevo') st.status = 'preparando'; toast('restaurante', 'Avisamos al cliente. Sigue con lo demás.'); },
+  falta: v => {
+    const o = S.order, f = o.falta, [kind, id] = v.split('|');
+    const idx = o.lines.findIndex(l => l.key === f.key);
+    if (kind === 'cambio'){ const a = item(id); o.lines[idx] = {...o.lines[idx], id:a.id, name:a.name, price:a.price, kind:undefined, completo:undefined}; f.decision = `cambiarlo por ${a.name}`; }
+    else { o.lines.splice(idx, 1); f.decision = 'quitarlo'; if (!o.lines.some(l => l.rid === f.rid)) delete o.rests[f.rid]; }
+    toast('cliente', 'Listo, avisamos al restaurante.');
+  },
+  listo: () => { S.order.rests[S.res.rid].status = 'listo'; toast('restaurante', `Avisamos a ${rider(S.order.rider).name} que ya está listo.`); },
+  agot: v => { S.agotados[v] = !S.agotados[v]; },
+  publish: () => { const n = new Date(); S.menuDia.hora = `${n.getHours()}:${String(n.getMinutes()).padStart(2, '0')}`; toast('restaurante', 'Menú del día publicado.'); },
+  chk: v => { S.rep.checks[v] = !S.rep.checks[v]; },
+  pick: v => { S.order.rests[v].status = 'recogido'; if (allPicked(S.order)) { S.order.status = 'en_camino'; toast('repartidor', 'Todo recogido. ¡A entregar!'); } },
+  deliver: () => { S.order.status = 'entregado'; toast('repartidor', 'Entregado y cobrado.'); },
+};
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-act]');
+  if (!t) return;
+  if (t.matches('.sheet-bg') && e.target.closest('[data-stop]')) return;
+  if (t.disabled) return;
+  const fn = A[t.dataset.act];
+  if (!fn) return;
+  const keep = {}; document.querySelectorAll('.scr,.main').forEach(el => keep[el.id || el.className] = el.scrollTop);
+  fn(t.dataset.arg);
+  render();
+  document.querySelectorAll('.scr,.main').forEach(el => { const k = el.id || el.className; if (k in keep && !['role','open','cv','send','reset','sample','optab','restab','resid','reptab','take'].includes(t.dataset.act)) el.scrollTop = keep[k]; });
+});
+document.addEventListener('input', e => {
+  const t = e.target;
+  if (t.dataset.f) S.form[t.dataset.f] = t.type === 'checkbox' ? t.checked : t.value;
+  if (t.dataset.op) S.op.edit[t.dataset.op] = Math.max(0, parseInt(t.value.replace(/\D/g, '')) || 0);
+  if (t.dataset.menu) S.menuDia[t.dataset.menu] = t.value.split(',').map(s => s.trim()).filter(Boolean);
+});
+document.addEventListener('change', e => { if (e.target.dataset.op) render(); });
+render();
+</script>
+</body>
+</html>
