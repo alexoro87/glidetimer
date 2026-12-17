@@ -189,6 +189,47 @@ th{font-size:11.5px;color:var(--muted);font-weight:600}
 .switch[aria-checked=true]{background:var(--ok)}
 .switch[aria-checked=true]::after{left:21px}
 .foot{padding:0 max(16px,3vw) 24px;color:var(--muted);font-size:12px}
+/* Productos */
+.thumb{width:72px;height:72px;border-radius:14px;position:relative;display:grid;place-items:center;font-size:30px;flex:none}
+.thumb img{width:100%;height:100%;object-fit:cover;border-radius:14px}
+.thumb .add{position:absolute;right:-6px;bottom:-6px;box-shadow:0 0 0 3px var(--paper)}
+.thumb .tag{position:absolute;bottom:-6px;right:-6px}
+.prow{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 6px;border-bottom:1px solid var(--line);cursor:pointer;border-radius:10px}
+.prow:hover{background:var(--soft)}
+.prow .thumb{width:56px;height:56px;font-size:24px;border-radius:12px}
+.prow .thumb img{border-radius:12px}
+.clamp{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+.photo-box{aspect-ratio:4/3;border-radius:14px;border:1.5px dashed var(--line);display:grid;place-items:center;background:var(--soft);overflow:hidden;color:var(--muted);text-align:center;font-size:13px}
+.photo-box img{width:100%;height:100%;object-fit:cover}
+.ai{border-radius:16px;padding:14px;background:linear-gradient(135deg,#F3EFFF,#FFF6E5);border:1px solid #E2D9FF;display:grid;gap:10px}
+.ai h4{font-size:14.5px}
+.sug{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:grid;gap:6px;font-size:13px}
+.counter{font-size:11.5px;color:var(--muted);text-align:right}
+/* Administración */
+.dash{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media(max-width:900px){.dash{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.stat{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:11px 13px;display:grid;gap:2px}
+.stat span{font-size:12px;color:var(--muted)}
+.stat b{font:800 22px/1.15 var(--display)}
+.stat small{font-size:11.5px;color:var(--muted)}
+.stat.hero{background:var(--ink);color:#fff;border-color:var(--ink)}
+.stat.hero span,.stat.hero small{color:#CFC7BB}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}
+@media(max-width:900px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.srow{display:grid;grid-template-columns:150px minmax(0,1fr) 92px;gap:10px;align-items:center;padding:6px 0;font-size:12.5px}
+@media(max-width:560px){.srow{grid-template-columns:110px minmax(0,1fr) 70px}}
+.track{height:12px;border-radius:6px;background:var(--soft);position:relative}
+.fill{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:#5C6B7A}
+.fill.over{background:var(--warn)}
+.metaline{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink);border-radius:2px}
+.alert{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:12px;background:var(--warn-soft);font-size:13px}
+.alert.red{background:var(--chile-soft)}
+tr.click{cursor:pointer}
+tr.click:hover td{background:var(--soft)}
+tr.sel td{background:#EEF2FF}
+.gantt{display:grid;gap:8px}
+.grow{display:grid;grid-template-columns:170px minmax(0,1fr) 120px;gap:10px;align-items:center;font-size:12.5px}
+@media(max-width:560px){.grow{grid-template-columns:minmax(0,1fr);gap:4px}}
 </style>
 </head>
 <body>
@@ -214,6 +255,7 @@ const ROLES = [
   {id:'operador', name:'Operador', color:'var(--op)'},
   {id:'restaurante', name:'Restaurante', color:'var(--res)'},
   {id:'repartidor', name:'Repartidor', color:'var(--rep)'},
+  {id:'admin', name:'Administración', color:'#7A5AF8'},
 ];
 const CATS = [
   {id:'todos', name:'Todos'},{id:'desayunos', name:'Desayunos'},{id:'corrida', name:'Comida corrida'},
@@ -253,24 +295,58 @@ const COLONIAS = [
   {id:'militar', name:'Unidad Militar', envio:45, zona:'Sur', acceso:'Edificios'},
   {id:'viena', name:'Bosques de Viena', envio:null, zona:'Fuera de zona', fuera:true},
 ];
-const RIDERS = [{id:'luis', name:'Luis', zona:'Norte'},{id:'carlos', name:'Carlos', zona:'Sur'}];
+const RIDERS = [{id:'luis', name:'Luis', zona:'Norte'},{id:'carlos', name:'Carlos', zona:'Sur'},{id:'miguel', name:'Miguel', zona:'Norte'},{id:'tono', name:'Toño', zona:'Sur'},{id:'beto', name:'Beto', zona:'Norte'}];
 const ME_RIDER = 'luis';
 const myRider = () => (S.order && S.order.rider) || ME_RIDER;
 const SEED_ACTIVE = {lupe:2, esquina:1, guero:3, lupita:1, puerto:0, tienda:1};
-const SEED_DONE = 14, SEED_ENVIOS = 610;
+/* Pedidos de ejemplo del día: hora, cliente, colonia, restaurantes, repartidor, pago, comida, envío,
+   minutos por etapa [aprobar, aceptar, asignar, preparar, espera, entregar], estado, incidencia */
+const SEED_RAW = [
+  ['9:04','Laura G.','atlanta',['esquina'],'luis','efectivo',170,40,[1,2,3,14,2,9],'entregado'],
+  ['9:18','Pedro S.','colinas',['esquina','tienda'],'carlos','transferencia',205,40,[2,1,4,16,1,11],'entregado'],
+  ['9:41','Familia Ortiz','balboa',['esquina'],'miguel','efectivo',340,45,[2,3,2,18,3,12],'entregado','Anticipo: cliente nuevo'],
+  ['10:02','Daniel P.','militar',['guero'],'tono','efectivo',155,45,[1,2,5,13,2,10],'entregado'],
+  ['10:15','Sofía R.','atlanta',['lupe'],'luis','transferencia',190,40,[2,1,3,15,0,8],'entregado'],
+  ['10:33','Héctor V.','colinas',['lupita','tienda'],'carlos','efectivo',215,40,[3,2,6,17,4,12],'entregado'],
+  ['10:51','Carmen L.','balboa',['lupe'],'beto','efectivo',95,40,[1,1,3,16,2,13],'entregado','Envío ajustado por el operador'],
+  ['11:06','Notaría 5','militar',['puerto'],'tono','transferencia',1120,55,[4,6,4,32,2,14],'entregado','Empresa: anticipo'],
+  ['11:20','Ricardo M.','atlanta',['guero'],'luis','efectivo',150,40,[2,2,3,12,1,9],'entregado'],
+  ['11:38','Ana Paula T.','colinas',['lupe','tienda'],'miguel','efectivo',240,40,[2,3,4,19,3,11],'entregado','Faltante: salió sin el producto'],
+  ['11:45','Mónica F.','balboa',['puerto'],'beto','transferencia',345,45,[3,2,11,29,5,13],'entregado','Faltante: cambió de producto'],
+  ['11:52','Jesús A.','militar',['lupita'],'carlos','transferencia',165,45,[1,2,8,14,2,12],'entregado'],
+  ['11:58','Iván C.','atlanta',['lupe'],'luis','efectivo',190,40,[2,1,9,21,1,10],'entregado'],
+  ['12:05','Teresa N.','colinas',['esquina'],'tono','efectivo',85,40,[1,2,4,13,1,9],'entregado'],
+  ['12:08','Jorge R.','colinas',['guero'],'carlos','efectivo',160,40,[2,1,4,16,2],'en_camino'],
+  ['12:18','Oficina Grupo Sol','militar',['lupe','esquina'],'miguel','transferencia',520,45,[2,3,2],'preparando','Empresa: anticipo'],
+  ['12:22','Ana M.','atlanta',['lupita'],'beto','transferencia',140,40,[1,2,3,14,1],'en_camino'],
+  ['12:24','Luis E.','atlanta',['guero'],null,'efectivo',225,40,[2],'cancelado','Canceló al ver el costo de envío'],
+  ['12:28','Sr. Ramírez','viena',['lupe'],null,'transferencia',285,null,[3],'rechazado','Fuera de zona'],
+  ['12:30','Rosa T.','atlanta',['lupita'],'tono','transferencia',130,40,[1,2,4,13],'listo'],
+];
+const toMin = h => { const [a, b] = h.split(':').map(Number); return a * 60 + b; };
+const SEED = SEED_RAW.map((r, i) => ({id:1028 + i, hora:r[0], h:toMin(r[0]), cli:r[1], col:r[2], rests:r[3], rider:r[4], pago:r[5], comida:r[6], envio:r[7], d:r[8], st:r[9], inc:r[10] || null}));
+const NOW = toMin('12:52');
+const STAGES = ['Aprobación del operador', 'Respuesta del cliente', 'Repartidor toma el pedido', 'Preparación', 'Espera en el restaurante', 'Entrega'];
+const META = [3, 5, 5, 20, 5, 15], META_TOTAL = 45;
+const ACTIVE_ST = ['en_camino', 'preparando', 'listo'];
+const BUSY = Object.fromEntries(SEED.filter(x => ACTIVE_ST.includes(x.st)).map(x => [x.rider, x]));
+const SEED_DONE = SEED.filter(x => x.st === 'entregado').length;
+const SEED_ENVIOS = SEED.filter(x => x.st === 'entregado').reduce((a, x) => a + x.envio, 0);
 
 /* ================= Estado ================= */
 const fresh = () => ({
   role:'cliente',
   nuevo:true,
   agotados:{enchi:true},
+  items: ITEMS.map(i => ({...i, photo:null})),
   menuDia:{primer:['Sopa de fideo','Arroz rojo','Crema de elote'], segundo:['Pollo en mole','Bistec a la mexicana','Chiles rellenos'], hora:'12:40'},
   cli:{view:'home', cat:'todos', rid:null, sheet:null},
   cart:[],
   form:{nombre:'María López', tel:'55 1234 5678', colonia:'balboa', calle:'Av. Minotauro 24', refs:'Privada, casa con portón negro', privada:true, ubicacion:false, pago:'transferencia', cambio:''},
   order:null,
   op:{tab:'aprobar', edit:null},
-  res:{rid:'lupe', tab:'pedidos', faltaPick:false},
+  res:{rid:'lupe', tab:'pedidos', faltaPick:false, edit:null},
+  adm:{tab:'resumen', filtro:'todos', sel:null, corte:{}},
   rep:{tab:'disponibles', checks:{}},
   toast:{},
 });
@@ -282,7 +358,7 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const mx = n => '$' + Number(n||0).toLocaleString('es-MX');
 const rest = id => RESTS.find(r => r.id === id);
-const item = id => ITEMS.find(i => i.id === id);
+const item = id => S.items.find(i => i.id === id);
 const col = id => COLONIAS.find(c => c.id === id);
 const rider = id => RIDERS.find(r => r.id === id);
 const lineTotal = l => (l.price + (l.completo ? DESAYUNO_COMPLETO : 0)) * l.qty;
@@ -346,7 +422,7 @@ function nextAction(){
   }
 }
 function badges(){
-  const o = S.order, b = {cliente:0, operador:0, restaurante:0, repartidor:0};
+  const o = S.order, b = {admin:admAlerts().length, cliente:0, operador:0, restaurante:0, repartidor:0};
   if (!o) return b;
   if (o.status === 'por_aceptar' || (o.falta && !o.falta.decision)) b.cliente = 1;
   if (o.status === 'por_aprobar') b.operador = 1;
@@ -360,7 +436,7 @@ function render(){
   const b = badges();
   $('#tabs').innerHTML = ROLES.map(r => `<button class="tab" role="tab" aria-selected="${S.role===r.id}" data-act="role" data-arg="${r.id}"><i style="background:${r.color}"></i>${r.name}${b[r.id] ? `<span class="badge">${b[r.id]}</span>` : ''}</button>`).join('');
   renderJourney();
-  $('#stage').innerHTML = ({cliente:vCliente, operador:vOperador, restaurante:vRestaurante, repartidor:vRepartidor})[S.role]();
+  $('#stage').innerHTML = ({admin:vAdmin, cliente:vCliente, operador:vOperador, restaurante:vRestaurante, repartidor:vRepartidor})[S.role]();
 }
 function renderJourney(){
   const i = stepIndex(), n = nextAction();
@@ -417,9 +493,9 @@ function cRest(){
   <div class="pad">
     <div class="small muted">⏱ ${r.time} · ${r.blurb}</div>
     ${r.id === 'lupe' ? `<div class="note blue" style="margin-top:10px"><b>Menú de hoy</b><br>1er tiempo: ${esc(S.menuDia.primer.join(', '))}<br>2º tiempo: ${esc(S.menuDia.segundo.join(', '))}</div>` : ''}
-    <div style="margin-top:6px">${ITEMS.filter(i => i.rid === r.id).map(i => {
+    <div style="margin-top:6px">${S.items.filter(i => i.rid === r.id).map(i => {
       const off = S.agotados[i.id];
-      return `<button class="item ${off ? 'off' : ''}" data-act="sheet" data-arg="${i.id}" ${off ? 'disabled' : ''}><div><h4>${i.name}</h4><div class="small muted">${esc(i.desc)}</div><div class="p num">${mx(i.price)}</div></div>${off ? '<span class="tag">Agotado</span>' : '<span class="add">+</span>'}</button>`;
+      return `<button class="item ${off ? 'off' : ''}" data-act="sheet" data-arg="${i.id}" ${off ? 'disabled' : ''}><div><h4>${esc(i.name)}</h4><div class="small muted">${esc(i.desc)}</div><div class="p num">${mx(i.price)}</div></div><div class="thumb" style="background:${r.bg}">${i.photo ? `<img src="${i.photo}" alt="">` : r.emoji}${off ? '<span class="tag">Agotado</span>' : '<span class="add">+</span>'}</div></button>`;
     }).join('')}</div>
   </div>${cartBar()}`;
 }
@@ -429,7 +505,8 @@ function cSheet(){
   const price = (i.price + (sh.completo ? DESAYUNO_COMPLETO : 0)) * sh.qty;
   const ok = i.kind !== 'corrida' || (sh.primer && sh.segundo);
   return `<div class="sheet-bg" data-act="sclose"><div class="sheet" data-stop>
-    <div class="between"><h3>${i.name}</h3><button class="back" data-act="sclose" aria-label="Cerrar">✕</button></div>
+    ${i.photo ? `<img src="${i.photo}" alt="" style="width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:14px">` : ''}
+    <div class="between"><h3>${esc(i.name)}</h3><button class="back" data-act="sclose" aria-label="Cerrar">✕</button></div>
     <div class="small muted" style="margin-top:-6px">${esc(i.desc)}</div>
     ${i.kind === 'corrida' ? `<div class="stack" style="gap:6px"><b>Primer tiempo <span class="tag red">Obligatorio</span></b>${opts(S.menuDia.primer, 'primer')}</div>
       <div class="stack" style="gap:6px"><b>Segundo tiempo <span class="tag red">Obligatorio</span></b>${opts(S.menuDia.segundo, 'segundo')}</div>` : ''}
@@ -516,7 +593,7 @@ function prepText(o){
   return Object.entries(o.rests).map(([rid, r]) => `${rest(rid).name}: ${r.status === 'nuevo' ? 'recibido' : r.status === 'preparando' ? 'preparando' + (r.tiempo ? ` (${r.tiempo})` : '') : r.status === 'listo' ? 'listo' : 'recogido'}`).join(' · ');
 }
 function cFalta(o){
-  const f = o.falta, alts = ITEMS.filter(i => i.rid === f.rid && i.id !== f.itemId && !S.agotados[i.id] && !i.kind);
+  const f = o.falta, alts = S.items.filter(i => i.rid === f.rid && i.id !== f.itemId && !S.agotados[i.id] && !i.kind);
   return `<div class="sheet-bg"><div class="sheet" data-stop>
     <span class="tag red" style="justify-self:start">Necesitamos tu respuesta</span>
     <h3>${rest(f.rid).name} se quedó sin ${esc(f.name)}</h3>
@@ -572,7 +649,7 @@ function opAprobar(){
         ${sg.reasons.length ? `<div class="small"><span class="tag warn">Sugerido</span> ${sg.reasons.join(' · ')}</div>` : '<div class="small muted">No aplica: cliente frecuente o pedido chico.</div>'}
         ${e.ant ? `<div class="money"><button data-act="antv" data-arg="-50">−</button><input data-op="anticipo" value="${e.anticipo}" inputmode="numeric" aria-label="Anticipo"><button data-act="antv" data-arg="50">+</button></div>` : ''}
       </div>
-      <div class="line"><b>Total para el cliente</b><span class="total num">${mx(subtotal(o.lines) + e.envio)}</span></div>
+      <div class="line"><b>Total para el cliente</b><span class="total num" id="op-total">${mx(subtotal(o.lines) + e.envio)}</span></div>
       <button class="btn dark block" data-act="approve">Aprobar y avisar al cliente</button>
       <button class="btn line block" data-act="reject">${c.fuera ? 'Rechazar: fuera de zona' : 'Rechazar'}</button>
     </div>
@@ -581,7 +658,7 @@ function opAprobar(){
 function opCurso(){
   const o = S.order;
   const live = o && ['buscando','asignado','en_camino'].includes(o.status) ? [[`#${o.id}`, o.nombre, col(o.colonia).name, o.rider ? rider(o.rider).name : '—', ({buscando:'Buscando repartidor', asignado: allReady(o) ? 'Listo para recoger' : 'En preparación', en_camino:'En camino'})[o.status], true]] : [];
-  const seed = [['#1044', 'Jorge R.', 'Colinas', 'Carlos', 'En camino'], ['#1045', 'Ana M.', 'Atlanta', 'Luis', 'Entregando'], ['#1046', 'Oficina Grupo Sol', 'Unidad Militar', 'Carlos', 'En preparación'], ['#1047', 'Rosa T.', 'Atlanta', 'Luis', 'Listo para recoger']];
+  const seed = SEED.filter(x => ACTIVE_ST.includes(x.st)).map(x => [`#${x.id}`, x.cli, col(x.col).name, rider(x.rider).name, ST_LABEL[x.st]]);
   return `<div class="card"><h3 style="font-size:15px;margin-bottom:6px">Pedidos en curso</h3><table><thead><tr><th>Pedido</th><th>Cliente</th><th>Colonia</th><th>Repartidor</th><th>Estado</th></tr></thead><tbody>
     ${live.concat(seed).map(r => `<tr${r[5] ? ' style="background:var(--warn-soft)"' : ''}><td><b>${r[0]}</b></td><td>${esc(r[1])}</td><td>${r[2]}</td><td>${r[3]}</td><td>${r[4]}</td></tr>`).join('')}
   </tbody></table><p class="small muted" style="margin:8px 0 0">Aquí solo miras. Cada quien avanza su parte en su app.</p></div>`;
@@ -595,13 +672,158 @@ function opExceptions(){
 function opExcepciones(){
   const o = S.order, x = opExceptions();
   if (!x.length) return `<div class="empty">Sin excepciones. 👌<br><span class="small">Aquí aparece un pedido solo si se atora: nadie lo ha tomado o el cliente no responde.</span></div>`;
-  return x.map(k => k === 'nadie' ? `<div class="card stack"><div class="between"><b>#${o.id} · Aún sin repartidor</b><span class="tag warn">Esperando</span></div><p class="small muted" style="margin:0">Si en unos minutos nadie lo toma, asígnalo tú.</p><div class="row">${RIDERS.map(r => `<button class="btn line sm" data-act="assign" data-arg="${r.id}">Asignar a ${r.name} (${r.zona})</button>`).join('')}</div></div>`
+  return x.map(k => k === 'nadie' ? `<div class="card stack"><div class="between"><b>#${o.id} · Aún sin repartidor</b><span class="tag warn">Esperando</span></div><p class="small muted" style="margin:0">Si en unos minutos nadie lo toma, asígnalo tú.</p><div class="row">${RIDERS.filter(r => !BUSY[r.id]).map(r => `<button class="btn line sm" data-act="assign" data-arg="${r.id}">Asignar a ${r.name} (${r.zona}, libre)</button>`).join('')}</div></div>`
     : `<div class="card stack"><div class="between"><b>#${o.id} · Falta “${esc(o.falta.name)}”</b><span class="tag red">Cliente sin responder</span></div><p class="small muted" style="margin:0">El cliente ya recibió el aviso en la app. Si no responde, el pedido sale sin ese producto.</p><div class="row"><button class="btn line sm">📞 Llamar a ${esc(o.nombre.split(' ')[0])}</button><button class="btn line sm" data-act="falta" data-arg="quitar|">Enviar sin el producto</button></div></div>`).join('');
 }
 function opTabulador(){
   return `<div class="card"><h3 style="font-size:15px;margin-bottom:6px">Tabulador de envíos</h3><table><thead><tr><th>Colonia</th><th>Zona</th><th>Envío</th><th>Nota</th></tr></thead><tbody>
     ${COLONIAS.map(c => `<tr><td>${c.name}</td><td>${c.zona}</td><td class="num">${c.fuera ? 'Especial' : mx(c.envio)}</td><td class="muted">${c.acceso || (c.fuera ? 'Normalmente no se atiende' : '')}</td></tr>`).join('')}
   </tbody></table><p class="small muted" style="margin:8px 0 0">Reglas: +$10 en pedidos de más de $1,000 · +$5 si es privada sin acceso registrado · anticipo a clientes nuevos con más de $300 y a pedidos caros. Montos de ejemplo: se llenan con el tabulador real.</p></div>`;
+}
+
+/* ---------------- Administración ---------------- */
+const ST_LABEL = {por_aprobar:'Por aprobar', por_aceptar:'Esperando al cliente', buscando:'Buscando repartidor', preparando:'En preparación', listo:'Listo para recoger', en_camino:'En camino', entregado:'Entregado', cancelado:'Cancelado', rechazado:'Rechazado'};
+const sum = a => a.reduce((x, y) => x + (y || 0), 0);
+const avg = a => a.length ? sum(a) / a.length : 0;
+const f1 = n => (Math.round(n * 10) / 10).toLocaleString('es-MX');
+const fmtMin = m => m < 1 ? `${Math.max(1, Math.round(m * 60))} s` : `${f1(m)} min`;
+function liveRow(){
+  const o = S.order;
+  if (!o) return null;
+  const t = o.ts, keys = ['creado', 'aprobado', 'aceptado', 'asignado', 'listo', 'recogido', 'entregado'], d = [];
+  for (let k = 1; k < keys.length; k++){ if (!t[keys[k]]) break; d.push((t[keys[k]] - t[keys[k - 1]]) / 60000); }
+  const st = o.status === 'asignado' ? (allReady(o) ? 'listo' : 'preparando') : o.status;
+  const inc = o.falta ? `Faltante: ${o.falta.decision || 'esperando al cliente'}` : (o.anticipo ? 'Anticipo: cliente nuevo' : null);
+  return {id:o.id, hora:'12:52', h:NOW, cli:o.nombre, col:o.colonia, rests:Object.keys(o.rests), rider:o.rider, pago:o.pago, comida:subtotal(o.lines), envio:o.envio || null, d, st, inc, live:true, curStart:t[keys[d.length]]};
+}
+function dayRows(){ const l = liveRow(); return l ? [...SEED, l] : SEED.slice(); }
+function elapsed(x){ return x.live ? (Date.now() - x.curStart) / 60000 : NOW - (x.h + sum(x.d)); }
+function admAlerts(){
+  const out = [];
+  dayRows().forEach(x => {
+    if (['entregado', 'cancelado', 'rechazado'].includes(x.st)) return;
+    const k = x.d.length, el = elapsed(x);
+    if (k < META.length && el > META[k]) out.push({x, text:`#${x.id} lleva ${fmtMin(el)} en “${STAGES[k]}” (meta ${META[k]} min)`});
+  });
+  return out;
+}
+function vAdmin(){
+  const al = admAlerts();
+  const nav = [['resumen', 'Resumen del día', al.length], ['pedidos', 'Pedidos y tiempos', 0], ['restaurantes', 'Restaurantes', 0], ['repartidores', 'Repartidores y efectivo', 0]];
+  const main = ({resumen:admResumen, pedidos:admPedidos, restaurantes:admRestaurantes, repartidores:admRepartidores})[S.adm.tab]();
+  return wide(`<div class="app">
+    <nav class="side"><div class="who">Administración<br><span style="font:500 11.5px var(--body);color:#A79F94">La Calle del Hambre · hoy, 12:52</span></div>${nav.map(n => `<button class="navb" aria-current="${S.adm.tab === n[0]}" data-act="admtab" data-arg="${n[0]}"><span>${n[1]}</span>${n[2] ? `<span class="badge">${n[2]}</span>` : ''}</button>`).join('')}
+    <div style="margin-top:auto;padding:10px 8px 0;font-size:11.5px;color:#A79F94">Datos de ejemplo del día más el pedido en vivo de la demo.</div></nav>
+    <section class="main">${main}</section></div>`, 'admin');
+}
+function admResumen(){
+  const rows = dayRows(), done = rows.filter(x => x.st === 'entregado');
+  const venta = sum(done.map(x => x.comida)), envios = sum(done.map(x => x.envio));
+  const totals = done.map(x => sum(x.d)), aTiempo = totals.filter(t => t <= META_TOTAL).length;
+  const activos = rows.filter(x => !['entregado', 'cancelado', 'rechazado'].includes(x.st)).length;
+  const perdidos = rows.filter(x => ['cancelado', 'rechazado'].includes(x.st)).length;
+  const stageAvg = STAGES.map((_, k) => avg(done.map(x => x.d[k])));
+  const worst = stageAvg.map((v, k) => [v / META[k], k]).sort((a, b) => b[0] - a[0])[0];
+  const al = admAlerts();
+  // pedidos por hora
+  const hours = [9, 10, 11, 12], counts = hours.map(h => rows.filter(x => Math.floor(x.h / 60) === h).length), mxc = Math.max(...counts, 1);
+  const W = 320, H = 150, bw = 46, gap = (W - bw * hours.length) / (hours.length + 1);
+  const bars = hours.map((h, k) => { const bh = Math.round((counts[k] / mxc) * (H - 40)); const x = gap + k * (bw + gap), y = H - 22 - bh;
+    return `<g><title>${h}:00–${h}:59 · ${counts[k]} pedidos</title><rect x="${x}" y="${y}" width="${bw}" height="${bh}" rx="4" fill="#D9412B"/><rect x="${x}" y="${H - 26}" width="${bw}" height="4" fill="#D9412B"/><text x="${x + bw / 2}" y="${y - 6}" text-anchor="middle" font-size="12" font-weight="700" fill="#1D1A16">${counts[k]}</text><text x="${x + bw / 2}" y="${H - 6}" text-anchor="middle" font-size="11" fill="#6E665C">${h}:00</text></g>`; }).join('');
+  const scale = Math.max(...stageAvg, ...META) * 1.1;
+  const byCol = COLONIAS.map(c => { const xs = rows.filter(x => x.col === c.id); const d = xs.filter(x => x.st === 'entregado'); return [c, xs.length, avg(d.map(x => x.envio))]; }).filter(r => r[1]);
+  return `
+  <div class="dash">
+    <div class="stat hero"><span>Pedidos hoy</span><b class="num">${rows.length}</b><small>${done.length} entregados · ${activos} en curso</small></div>
+    <div class="stat"><span>Ingreso por envíos</span><b class="num">${mx(envios)}</b><small>La ganancia del negocio</small></div>
+    <div class="stat"><span>Venta de comida</span><b class="num">${mx(venta)}</b><small>Se paga a los restaurantes</small></div>
+    <div class="stat"><span>Ticket promedio</span><b class="num">${mx(Math.round((venta + envios) / Math.max(done.length, 1)))}</b><small>Comida más envío</small></div>
+    <div class="stat"><span>Tiempo promedio</span><b class="num">${f1(avg(totals))} min</b><small>Del pedido a la entrega · meta ${META_TOTAL}</small></div>
+    <div class="stat"><span>Entregados a tiempo</span><b class="num">${Math.round(aTiempo / Math.max(done.length, 1) * 100)}%</b><small>${aTiempo} de ${done.length} en ${META_TOTAL} min o menos</small></div>
+    <div class="stat"><span>Cancelados o rechazados</span><b class="num">${perdidos}</b><small>Ver motivos en Pedidos</small></div>
+    <div class="stat"><span>Envío promedio</span><b class="num">${mx(Math.round(envios / Math.max(done.length, 1)))}</b><small>Por pedido entregado</small></div>
+  </div>
+  ${al.length ? `<div class="stack" style="gap:6px">${al.map(a => `<div class="alert red">⚠️ <div style="flex:1"><b>Atorado:</b> ${esc(a.text)} · ${esc(a.x.cli)}</div><button class="ghost" data-act="asel" data-arg="${a.x.id}">Ver</button></div>`).join('')}</div>` : '<div class="alert" style="background:var(--ok-soft)">✅ Ningún pedido atorado en este momento.</div>'}
+  <div class="grid2">
+    <div class="card"><h3 style="font-size:15px">Pedidos por hora</h3><p class="small muted" style="margin:2px 0 6px">La hora de la comida es el pico: ahí se necesitan más repartidores.</p>
+      <svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Pedidos por hora: ${hours.map((h, k) => `${h}:00 ${counts[k]}`).join(', ')}">${bars}</svg></div>
+    <div class="card"><h3 style="font-size:15px">¿Dónde se va el tiempo?</h3><p class="small muted" style="margin:2px 0 6px">Promedio por etapa en pedidos entregados. La línea negra es la meta.</p>
+      ${STAGES.map((s, k) => { const v = stageAvg[k], over = v > META[k]; return `<div class="srow" title="${s}: ${f1(v)} min · meta ${META[k]} min"><span>${s}</span><div class="track"><div class="fill ${over ? 'over' : ''}" style="width:${v / scale * 100}%"></div><div class="metaline" style="left:${META[k] / scale * 100}%"></div></div><span class="num">${f1(v)} min${over ? ' ⚠️' : ''}</span></div>`; }).join('')}
+      <div class="note" style="margin-top:8px">${worst[0] > 1 ? `La etapa que más se pasa de su meta es <b>${STAGES[worst[1]].toLowerCase()}</b> (${f1(stageAvg[worst[1]])} min contra ${META[worst[1]]}).` : `En promedio todas las etapas están dentro de su meta. La que más tiempo toma es la <b>preparación</b> (${f1(stageAvg[3])} min) y la más cerca de su límite es <b>${STAGES[worst[1]].toLowerCase()}</b> (${f1(stageAvg[worst[1]])} de ${META[worst[1]]} min).`}</div></div>
+  </div>
+  <div class="card"><h3 style="font-size:15px;margin-bottom:6px">Por colonia</h3><table><thead><tr><th>Colonia</th><th>Zona</th><th>Pedidos</th><th>Envío promedio</th></tr></thead><tbody>
+    ${byCol.map(r => `<tr><td>${r[0].name}</td><td>${r[0].zona}</td><td class="num">${r[1]}</td><td class="num">${r[2] ? mx(Math.round(r[2])) : '—'}</td></tr>`).join('')}
+  </tbody></table><p class="small muted" style="margin:8px 0 0">Sirve para afinar el tabulador: qué colonias piden más y cuánto se cobra en cada una.</p></div>`;
+}
+function admPedidos(){
+  const f = S.adm.filtro, rows = dayRows().slice().reverse().filter(x =>
+    f === 'todos' ? true : f === 'curso' ? !['entregado', 'cancelado', 'rechazado'].includes(x.st) : f === 'entregados' ? x.st === 'entregado' : !!x.inc);
+  const sel = dayRows().find(x => x.id === S.adm.sel);
+  const timeCell = x => {
+    if (x.st === 'entregado'){ const t = sum(x.d); return `${fmtMin(t)}${t > META_TOTAL ? ' ⚠️' : ''}`; }
+    if (['cancelado', 'rechazado'].includes(x.st)) return '—';
+    const el = elapsed(x), over = x.d.length < META.length && el > META[x.d.length];
+    return `lleva ${fmtMin(el)}${over ? ' ⚠️' : ''}`;
+  };
+  return `<div class="chips">${[['todos', 'Todos'], ['curso', 'En curso'], ['entregados', 'Entregados'], ['incidencias', 'Con incidencia']].map(c => `<button class="chip" aria-pressed="${f === c[0]}" data-act="afiltro" data-arg="${c[0]}">${c[1]}</button>`).join('')}</div>
+  ${sel ? admDetalle(sel) : '<p class="small muted" style="margin:0">Toca un pedido para ver su línea de tiempo completa.</p>'}
+  <div class="card" style="overflow-x:auto"><table><thead><tr><th>Pedido</th><th>Hora</th><th>Cliente</th><th>Colonia</th><th>Restaurantes</th><th>Repartidor</th><th>Estado</th><th>Tiempo</th></tr></thead><tbody>
+    ${rows.map(x => `<tr class="click ${S.adm.sel === x.id ? 'sel' : ''}" data-act="asel" data-arg="${x.id}"><td><b>#${x.id}</b>${x.live ? ' <span class="tag red">En vivo</span>' : ''}</td><td>${x.hora}</td><td>${esc(x.cli)}${x.inc ? ' <span title="' + esc(x.inc) + '">📝</span>' : ''}</td><td>${col(x.col).name}</td><td>${x.rests.map(id => rest(id).emoji).join(' ')}</td><td>${x.rider ? rider(x.rider).name : '—'}</td><td>${ST_LABEL[x.st]}</td><td class="num">${timeCell(x)}</td></tr>`).join('')}
+  </tbody></table></div>`;
+}
+function admDetalle(x){
+  const scale = Math.max(META_TOTAL, sum(x.d), 1);
+  let t = x.h;
+  const rowsHtml = STAGES.map((s, k) => {
+    if (k < x.d.length){ const v = x.d[k], over = v > META[k]; const from = x.live ? '' : `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`; t += v;
+      return `<div class="grow"><span>${s}${from ? ` <span class="muted">· ${from}</span>` : ''}</span><div class="track"><div class="fill ${over ? 'over' : ''}" style="width:${Math.max(v / scale * 100, 1.5)}%"></div></div><span class="num">${fmtMin(v)}${over ? ` ⚠️ meta ${META[k]}` : ''}</span></div>`; }
+    if (k === x.d.length && !['entregado', 'cancelado', 'rechazado'].includes(x.st)){ const el = elapsed(x), over = el > META[k];
+      return `<div class="grow"><span><b>${s}</b> <span class="tag warn">Ahora</span></span><div class="track"><div class="fill ${over ? 'over' : ''}" style="width:${Math.max(el / scale * 100, 1.5)}%;opacity:.6"></div></div><span class="num">lleva ${fmtMin(el)}${over ? ' ⚠️' : ''}</span></div>`; }
+    return `<div class="grow muted"><span>${s}</span><div class="track"></div><span>—</span></div>`;
+  }).join('');
+  const total = sum(x.d);
+  return `<div class="card stack">
+    <div class="between"><h3 style="font-size:16px">Pedido #${x.id} · ${esc(x.cli)}</h3><button class="back" data-act="asel" data-arg="${x.id}" aria-label="Cerrar">✕</button></div>
+    <div class="row small" style="flex-wrap:wrap;gap:6px"><span class="tag dark">${ST_LABEL[x.st]}</span><span>${col(x.col).name}</span>·<span>${x.rests.map(id => rest(id).name).join(', ')}</span>·<span>${x.rider ? 'Repartidor: ' + rider(x.rider).name : 'Sin repartidor'}</span>·<span>Comida ${mx(x.comida)}${x.envio ? ' + envío ' + mx(x.envio) : ''} · ${x.pago}</span></div>
+    ${x.inc ? `<div class="note">📝 ${esc(x.inc)}</div>` : ''}
+    <div class="gantt">${rowsHtml}</div>
+    ${x.st === 'entregado' ? `<div class="line"><b>Tiempo total</b><b class="num">${fmtMin(total)} ${total <= META_TOTAL ? '✅ a tiempo' : `⚠️ arriba de la meta de ${META_TOTAL}`}</b></div>` : ''}
+    ${x.live ? '<p class="small muted" style="margin:0">Pedido de la demo: sus tiempos son los reales que tardaste en cada pantalla.</p>' : ''}
+  </div>`;
+}
+function admRestaurantes(){
+  const rows = dayRows();
+  const data = RESTS.map(r => {
+    const xs = rows.filter(x => x.rests.includes(r.id)), done = xs.filter(x => x.st === 'entregado');
+    const prep = avg(done.map(x => x.d[3]).filter(v => v !== undefined));
+    const faltas = xs.filter(x => x.inc && x.inc.startsWith('Faltante')).length;
+    const items = S.items.filter(i => i.rid === r.id), agot = items.filter(i => S.agotados[i.id]).length, sinFoto = items.filter(i => !i.photo).length;
+    const carga = (SEED_ACTIVE[r.id] || 0) + (S.order && S.order.rests[r.id] && ['asignado'].includes(S.order.status) && !['listo', 'recogido'].includes(S.order.rests[r.id].status) ? 1 : 0);
+    return {r, n:xs.length, prep, faltas, agot, items:items.length, sinFoto, carga};
+  });
+  const slow = data.filter(d => d.prep).sort((a, b) => b.prep - a.prep)[0];
+  return `<div class="card" style="overflow-x:auto"><h3 style="font-size:15px;margin-bottom:6px">Restaurantes hoy</h3><table><thead><tr><th>Restaurante</th><th>Pedidos</th><th style="min-width:170px">Preparación promedio</th><th>Faltantes</th><th>Agotados ahora</th><th>Carga actual</th><th>Menú</th></tr></thead><tbody>
+    ${data.map(d => `<tr><td>${d.r.emoji} <b>${d.r.name}</b></td><td class="num">${d.n}</td><td>${d.prep ? `<div class="row"><div class="track" style="flex:1;min-width:60px"><div class="fill ${d.prep > META[3] ? 'over' : ''}" style="width:${Math.min(d.prep / 35 * 100, 100)}%"></div><div class="metaline" style="left:${META[3] / 35 * 100}%"></div></div><span class="num">${f1(d.prep)} min${d.prep > META[3] ? ' ⚠️' : ''}</span></div>` : '<span class="muted">—</span>'}</td><td class="num">${d.faltas || '—'}</td><td class="num">${d.agot || '—'}</td><td><span class="tag ${d.carga >= 5 ? 'red' : d.carga >= 3 ? 'warn' : ''}">${d.carga} de 5</span></td><td class="small">${d.r.id === 'lupe' ? `Menú del día ${S.menuDia.hora}<br>` : ''}${d.sinFoto ? `<span class="muted">${d.sinFoto} de ${d.items} sin foto</span>` : '✅ Completo'}</td></tr>`).join('')}
+  </tbody></table></div>
+  ${slow ? `<div class="note"><b>${slow.r.name}</b> es el que más tarda en preparar (${f1(slow.prep)} min, meta ${META[3]}). Vale la pena platicar con ellos o mostrar un tiempo estimado más largo a los clientes.</div>` : ''}`;
+}
+function admRepartidores(){
+  const rows = dayRows();
+  const data = RIDERS.map(rd => {
+    const mine = rows.filter(x => x.rider === rd.id), done = mine.filter(x => x.st === 'entregado');
+    const cash = done.filter(x => x.pago === 'efectivo'), tr = done.filter(x => x.pago !== 'efectivo');
+    const cur = mine.find(x => !['entregado', 'cancelado', 'rechazado'].includes(x.st));
+    return {rd, done:done.length, ent:avg(done.map(x => x.d[5])), cash:sum(cash.map(x => x.comida + x.envio)), envios:sum(done.map(x => x.envio)), tr:tr.length, cur};
+  });
+  const totalCash = sum(data.filter(d => !S.adm.corte[d.rd.id]).map(d => d.cash));
+  return `<div class="card" style="overflow-x:auto"><h3 style="font-size:15px;margin-bottom:6px">Repartidores hoy</h3><table><thead><tr><th>Repartidor</th><th>Ahora</th><th>Entregados</th><th>Entrega promedio</th><th>Envíos generados</th><th>Efectivo cobrado</th><th>Corte</th></tr></thead><tbody>
+    ${data.map(d => `<tr><td><b>${d.rd.name}</b><div class="small muted">Zona ${d.rd.zona}</div></td><td>${d.cur ? `<span class="tag warn">#${d.cur.id} · ${ST_LABEL[d.cur.st]}</span>` : '<span class="tag ok">Disponible</span>'}</td><td class="num">${d.done}</td><td class="num">${d.done ? `${f1(d.ent)} min${d.ent > META[5] ? ' ⚠️' : ''}` : '—'}</td><td class="num">${mx(d.envios)}</td><td class="num"><b>${mx(d.cash)}</b>${d.tr ? `<div class="small muted">+ ${d.tr} por transferencia</div>` : ''}</td><td>${d.cash ? (S.adm.corte[d.rd.id] ? '<span class="tag ok">✓ Entregado en caja</span>' : `<button class="ghost" data-act="corte" data-arg="${d.rd.id}">Registrar corte</button>`) : '—'}</td></tr>`).join('')}
+  </tbody></table></div>
+  <div class="dash" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+    <div class="stat hero"><span>Efectivo por recibir de repartidores</span><b class="num">${mx(totalCash)}</b><small>Se va a cero conforme registras cada corte</small></div>
+    <div class="stat"><span>Pedidos por repartidor</span><b class="num">${f1(avg(data.map(d => d.done)))}</b><small>Promedio de entregados hoy</small></div>
+  </div>
+  <p class="small muted" style="margin:0">El corte diario evita diferencias: cada repartidor entrega el efectivo que la app dice que cobró.</p>`;
 }
 
 /* ---------------- Restaurante ---------------- */
@@ -623,7 +845,7 @@ function vRestaurante(){
 function resPedidos(r, live, activos){
   const o = S.order, st = live ? o.rests[r.id] : null;
   const seedCards = Array.from({length: SEED_ACTIVE[r.id] || 0}, (_, k) => {
-    const s = [['#1046', 'Carlos', 'En preparación'], ['#1047', 'Luis', 'Listo'], ['#1044', 'Carlos', 'Recogido']][k] || ['#1043', 'Carlos', 'Listo'];
+    const s = [['#1043', 'Miguel', 'En preparación'], ['#1047', 'Toño', 'Listo'], ['#1042', 'Carlos', 'Recogido']][k] || ['#1044', 'Beto', 'Listo'];
     return `<div class="ticket" style="opacity:.7"><div class="between"><b>${s[0]}</b><span class="tag">${s[2]}</span></div><div class="small">Recoge: <b>${s[1]}</b></div></div>`;
   }).join('');
   let liveCard = '';
@@ -650,6 +872,7 @@ function resPedidos(r, live, activos){
     <div class="stack"><b class="small muted">Otros pedidos activos</b>${seedCards || '<span class="small muted">Ninguno.</span>'}</div>`;
 }
 function resMenu(r){
+  if (S.res.edit) return resEditor(r);
   const md = S.menuDia;
   return `${r.id === 'lupe' ? `<div class="card stack">
       <div class="between"><h3 style="font-size:16px">Comida corrida de hoy</h3><span class="small muted">Publicado ${md.hora}</span></div>
@@ -658,9 +881,52 @@ function resMenu(r){
       <button class="btn ok" data-act="publish" style="justify-self:start">Publicar menú del día</button>
       <p class="small muted" style="margin:0">Súbelo antes de la 1 pm. Los clientes lo ven al momento, sin mandarlo por WhatsApp.</p>
     </div>` : ''}
-    <div class="card"><h3 style="font-size:16px;margin-bottom:4px">Disponibles hoy</h3><p class="small muted" style="margin:0 0 6px">Lo que marques como agotado ya no se puede pedir.</p>
-      ${ITEMS.filter(i => i.rid === r.id).map(i => `<div class="menu-row"><div><b>${i.name}</b> <span class="small muted num">${mx(i.price)}</span></div><div class="row"><span class="small ${S.agotados[i.id] ? 'muted' : ''}">${S.agotados[i.id] ? 'Agotado' : 'Disponible'}</span><button class="switch" role="switch" aria-checked="${!S.agotados[i.id]}" data-act="agot" data-arg="${i.id}" aria-label="${i.name} disponible"></button></div></div>`).join('')}
+    <div class="card">
+      <div class="between" style="margin-bottom:4px"><h3 style="font-size:16px">Productos</h3><button class="btn sm" data-act="pnew">+ Agregar producto</button></div>
+      <p class="small muted" style="margin:0 0 6px">Toca un producto para editarlo. Lo que marques como agotado ya no se puede pedir.</p>
+      ${S.items.filter(i => i.rid === r.id).map(i => `<div class="prow" data-act="pedit" data-arg="${i.id}">
+        <div class="thumb" style="background:${r.bg}">${i.photo ? `<img src="${i.photo}" alt="">` : r.emoji}</div>
+        <div><div class="row" style="gap:6px;flex-wrap:wrap"><b>${esc(i.name)}</b><span class="small muted num">${mx(i.price)}</span>${!i.photo ? '<span class="tag">Sin foto</span>' : ''}${!i.desc ? '<span class="tag warn">Sin descripción</span>' : ''}</div><div class="small muted clamp">${esc(i.desc) || '—'}</div></div>
+        <div class="row"><span class="small ${S.agotados[i.id] ? 'muted' : ''}">${S.agotados[i.id] ? 'Agotado' : 'Disponible'}</span><button class="switch" role="switch" aria-checked="${!S.agotados[i.id]}" data-act="agot" data-arg="${i.id}" aria-label="${esc(i.name)} disponible"></button></div>
+      </div>`).join('')}
+      <p class="small muted" style="margin:10px 0 0">💡 Los productos con foto y descripción suelen pedirse más.</p>
     </div>`;
+}
+function resEditor(r){
+  const e = S.res.edit, d = e.d;
+  return `<div class="between"><div class="row"><button class="back" data-act="pdcancel" aria-label="Regresar">‹</button><h3 style="font-size:17px">${e.id ? 'Editar producto' : 'Nuevo producto'}</h3></div><span class="small muted">${r.name}</span></div>
+  <div class="cols">
+    <div class="card stack">
+      <div class="field"><span>Foto del producto</span>
+        <div class="photo-box">${d.photo ? `<img src="${d.photo}" alt="">` : '<div>📷<br>Sin foto</div>'}</div>
+        <div class="row" style="flex-wrap:wrap"><label class="btn line sm" style="cursor:pointer">📷 Subir o tomar foto<input type="file" accept="image/*" data-photo hidden></label>${d.photo ? '<button class="ghost" data-act="pphoto0">Quitar foto</button>' : ''}</div>
+        <span style="font-weight:400">Tip: luz natural, de frente o desde arriba, sin cosas alrededor.</span>
+      </div>
+      <label class="field"><span>Nombre</span><input data-pd="name" value="${esc(d.name)}" placeholder="Ej. Enchiladas verdes"></label>
+      <label class="field"><span>Precio</span><input data-pd="price" value="${d.price || ''}" inputmode="numeric" placeholder="$"></label>
+      <div class="field"><span>Tipo de producto</span><div class="slots">
+        ${[['', 'Normal'], ['corrida', 'Comida corrida (elige tiempos)'], ['desayuno', 'Desayuno (opción completo)']].map(k => `<button class="chip" aria-pressed="${(d.kind || '') === k[0]}" data-act="pkind" data-arg="${k[0]}">${k[1]}</button>`).join('')}
+      </div></div>
+      <label class="field"><span>Descripción</span><textarea data-pd="desc" rows="3" maxlength="160" placeholder="¿Qué lleva? ¿Qué lo hace especial?">${esc(d.desc)}</textarea><div class="counter" id="desc-count">${(d.desc || '').length}/160</div></label>
+      <div class="between"><b>Disponible hoy</b><button class="switch" role="switch" aria-checked="${d.disp}" data-act="pdisp" aria-label="Disponible"></button></div>
+      <div class="row" style="flex-wrap:wrap"><button class="btn ok" data-act="pdsave">Guardar</button><button class="btn line" data-act="pdcancel">Cancelar</button>${e.id ? '<button class="ghost" data-act="pddel" style="margin-left:auto;color:var(--chile)">Eliminar</button>' : ''}</div>
+    </div>
+    <div class="stack">
+      <div class="ai">
+        <h4>✨ Asistente de descripciones</h4>
+        <p class="small" style="margin:0">Dime qué lleva o qué lo hace especial y te propongo 3 descripciones.</p>
+        <label class="field"><span>Ingredientes o detalles (opcional)</span><input data-pdai value="${esc(e.det)}" placeholder="Ej. salsa verde casera y pollo deshebrado"></label>
+        <div class="slots">${['Antojable', 'Casera', 'Corta'].map(t => `<button class="chip" aria-pressed="${e.tono === t}" data-act="ptono" data-arg="${t}">${t}</button>`).join('')}</div>
+        <button class="btn dark sm" id="pgen-btn" data-act="pgen" ${d.name.trim() ? '' : 'disabled'} style="justify-self:start">${e.sugs.length ? 'Generar otras' : 'Generar descripciones'}</button>
+        <span class="small muted" id="pgen-hint" ${d.name.trim() ? 'hidden' : ''}>Primero escribe el nombre del producto.</span>
+        ${e.sugs.map((t, k) => `<div class="sug"><span>${esc(t)}</span><button class="ghost" data-act="puse" data-arg="${k}" style="justify-self:start">Usar esta</button></div>`).join('')}
+        <span class="small muted">En el mockup las sugerencias son de ejemplo. En la app las escribe un asistente de IA con el nombre, los detalles y la foto; el restaurante siempre revisa antes de guardar.</span>
+      </div>
+      <div class="card"><b class="small muted">Así lo ve el cliente</b>
+        <div class="item" style="border:0"><div><h4 id="pv-name">${esc(d.name) || 'Nombre del producto'}</h4><div class="small muted" id="pv-desc">${esc(d.desc) || 'Descripción del producto'}</div><div class="p num" id="pv-price">${mx(d.price)}</div></div><div class="thumb" style="background:${r.bg}">${d.photo ? `<img src="${d.photo}" alt="">` : r.emoji}<span class="add">+</span></div></div>
+      </div>
+    </div>
+  </div>`;
 }
 
 /* ---------------- Repartidor ---------------- */
@@ -685,7 +951,7 @@ function repDisponibles(o, mine){
       <button class="btn block" data-act="take" ${mine ? 'disabled' : ''}>Tomar pedido</button>
     </div>`);
   }
-  cards.push(`<div class="card" style="opacity:.6"><div class="between"><b>#1046 · Unidad Militar</b><span class="tag">Va al Sur</span></div><div class="small muted">Lo tomó Carlos</div></div>`);
+  cards.push(`<div class="card" style="opacity:.6"><div class="between"><b>#${BUSY.miguel.id} · ${col(BUSY.miguel.col).name}</b><span class="tag">Va al ${col(BUSY.miguel.col).zona}</span></div><div class="small muted">Lo tomó Miguel</div></div>`);
   return (o && o.status === 'buscando' ? '' : `<div class="empty">No hay pedidos nuevos por ahora.</div>`) + cards.join('') + `<p class="small muted" style="margin:0">Toma los que van hacia tu lado. Puedes tener uno a la vez: el siguiente se toma al entregar.</p>`;
 }
 function repMio(o, mine){
@@ -748,6 +1014,7 @@ const A = {
     const o = {id: nextId++, lines: S.cart.map(l => ({...l})), ...f, nuevo: S.nuevo, status:'por_aprobar', rests:{}, rider:null, falta:null};
     Object.keys(byRest(o.lines)).forEach(rid => o.rests[rid] = {status:'nuevo', tiempo:null});
     o.sug = suggest(o);
+    o.ts = {creado: Date.now()};
     S.order = o; S.cart = [];
     S.op.tab = 'aprobar'; S.op.edit = {envio:o.sug.envio, ant:o.sug.anticipo > 0, anticipo:o.sug.anticipo || Math.round(subtotal(o.lines) * .5 / 10) * 10};
     S.res.rid = Object.keys(o.rests)[0];
@@ -783,7 +1050,53 @@ const A = {
   chk: v => { S.rep.checks[v] = !S.rep.checks[v]; },
   pick: v => { S.order.rests[v].status = 'recogido'; if (allPicked(S.order)) { S.order.status = 'en_camino'; toast('repartidor', 'Todo recogido. ¡A entregar!'); } },
   deliver: () => { S.order.status = 'entregado'; toast('repartidor', 'Entregado y cobrado.'); },
+  admtab: v => { S.adm.tab = v; },
+  afiltro: v => { S.adm.filtro = v; },
+  asel: v => { const id = Number(v); S.adm.tab = 'pedidos'; S.adm.sel = S.adm.sel === id ? null : id; },
+  corte: v => { S.adm.corte[v] = true; toast('admin', `Corte de ${rider(v).name} registrado.`); },
+  pnew: () => { S.res.edit = {id:null, d:{name:'', price:0, desc:'', photo:null, kind:'', disp:true}, sugs:[], det:'', tono:'Antojable'}; },
+  pedit: v => { const i = item(v); S.res.edit = {id:i.id, d:{name:i.name, price:i.price, desc:i.desc || '', photo:i.photo, kind:i.kind || '', disp:!S.agotados[i.id]}, sugs:[], det:'', tono:'Antojable'}; },
+  pdcancel: () => { S.res.edit = null; },
+  pkind: v => { S.res.edit.d.kind = v; },
+  pdisp: () => { S.res.edit.d.disp = !S.res.edit.d.disp; },
+  pphoto0: () => { S.res.edit.d.photo = null; },
+  ptono: v => { S.res.edit.tono = v; S.res.edit.sugs = []; },
+  pgen: () => { const e = S.res.edit; e.sugs = genDescs(e.d.name, e.det, e.tono, rest(S.res.rid).name, e.round = (e.round || 0) + 1); },
+  puse: v => { const e = S.res.edit; e.d.desc = e.sugs[Number(v)]; },
+  pdsave: () => {
+    const e = S.res.edit, d = e.d;
+    if (!d.name.trim() || !(d.price > 0)) { toast('restaurante', 'Falta el nombre o el precio.'); return; }
+    const data = {name:d.name.trim(), price:d.price, desc:d.desc.trim(), photo:d.photo, kind:d.kind || undefined};
+    let id = e.id;
+    if (id) Object.assign(item(id), data);
+    else { id = 'p' + Date.now(); S.items.push({id, rid:S.res.rid, ...data}); }
+    S.agotados[id] = !d.disp;
+    S.res.edit = null;
+    toast('restaurante', `${data.name} guardado. Los clientes ya lo ven así.`);
+  },
+  pddel: () => { const id = S.res.edit.id; S.items = S.items.filter(i => i.id !== id); S.res.edit = null; toast('restaurante', 'Producto eliminado.'); },
 };
+function stampTimes(){
+  const o = S.order; if (!o || !o.ts) return;
+  const t = o.ts, n = Date.now(), after = list => list.includes(o.status);
+  if (!t.aprobado && after(['por_aceptar','buscando','asignado','en_camino','entregado'])) t.aprobado = n;
+  if (!t.aceptado && after(['buscando','asignado','en_camino','entregado'])) t.aceptado = n;
+  if (!t.asignado && after(['asignado','en_camino','entregado'])) t.asignado = n;
+  if (!t.listo && t.asignado && allReady(o)) t.listo = n;
+  if (!t.recogido && after(['en_camino','entregado'])) t.recogido = n;
+  if (!t.entregado && o.status === 'entregado') t.entregado = n;
+}
+/* Sugerencias de descripción. En la app real las escribe un modelo de IA; aquí son plantillas de ejemplo. */
+function genDescs(name, det, tono, restName, round){
+  const n = name.trim(), dd = det.trim(), w = dd ? ` con ${dd}` : '';
+  const T = {
+    Antojable:[`${n}${w}. Se prepara al momento y llega listo para disfrutar.`, `¿Se te antoja? ${n}${w}, de lo más pedido en ${restName}.`, `${n}${w}. Porción generosa y todo el sabor de ${restName}.`, `${n}${w}: el antojo perfecto para cualquier hora.`],
+    Casera:[`Receta de la casa: ${n}${w}. Se cocina todos los días.`, `${n}${w}, con el sazón casero de ${restName}.`, `${n}${w}. Como en casa, con ingredientes frescos del día.`, `${n}${w}, hecho a mano en la cocina de ${restName}.`],
+    Corta:[`${n}${w}.`, `${n}${w}. Hecho al momento.`, `${n} de ${restName}${w}.`, `${n}${w}. Recién salido de la cocina.`],
+  }[tono];
+  const k = (round - 1) % T.length;
+  return [0, 1, 2].map(j => T[(k + j) % T.length].slice(0, 160));
+}
 document.addEventListener('click', e => {
   const t = e.target.closest('[data-act]');
   if (!t) return;
@@ -793,16 +1106,33 @@ document.addEventListener('click', e => {
   if (!fn) return;
   const keep = {}; document.querySelectorAll('.scr,.main').forEach(el => keep[el.id || el.className] = el.scrollTop);
   fn(t.dataset.arg);
+  stampTimes();
   render();
   document.querySelectorAll('.scr,.main').forEach(el => { const k = el.id || el.className; if (k in keep && !['role','open','cv','send','reset','sample','optab','restab','resid','reptab','take'].includes(t.dataset.act)) el.scrollTop = keep[k]; });
 });
 document.addEventListener('input', e => {
   const t = e.target;
   if (t.dataset.f) S.form[t.dataset.f] = t.type === 'checkbox' ? t.checked : t.value;
-  if (t.dataset.op) S.op.edit[t.dataset.op] = Math.max(0, parseInt(t.value.replace(/\D/g, '')) || 0);
+  if (t.dataset.op){ S.op.edit[t.dataset.op] = Math.max(0, parseInt(t.value.replace(/\D/g, '')) || 0); const tt = document.getElementById('op-total'); if (tt && S.order) tt.textContent = mx(subtotal(S.order.lines) + S.op.edit.envio); }
   if (t.dataset.menu) S.menuDia[t.dataset.menu] = t.value.split(',').map(s => s.trim()).filter(Boolean);
+  if (t.dataset.pd && S.res.edit){ S.res.edit.d[t.dataset.pd] = t.dataset.pd === 'price' ? (parseInt(t.value.replace(/\D/g, '')) || 0) : t.value; const d = S.res.edit.d, set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+    set('desc-count', `${(d.desc || '').length}/160`); set('pv-name', d.name || 'Nombre del producto'); set('pv-desc', d.desc || 'Descripción del producto'); set('pv-price', mx(d.price));
+    const g = document.getElementById('pgen-btn'); if (g) g.disabled = !d.name.trim(); const h = document.getElementById('pgen-hint'); if (h) h.hidden = !!d.name.trim(); }
+  if ('pdai' in t.dataset && S.res.edit) S.res.edit.det = t.value;
 });
-document.addEventListener('change', e => { if (e.target.dataset.op) render(); });
+document.addEventListener('change', e => {
+  const t = e.target;
+  if ('photo' in t.dataset && t.files && t.files[0] && S.res.edit){
+    const img = new Image(), url = URL.createObjectURL(t.files[0]);
+    img.onload = () => {
+      const k = Math.min(1, 800 / Math.max(img.width, img.height)), c = document.createElement('canvas');
+      c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      S.res.edit.d.photo = c.toDataURL('image/jpeg', .85); URL.revokeObjectURL(url); render();
+    };
+    img.src = url;
+  }
+});
 render();
 </script>
 </body>
