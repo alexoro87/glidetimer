@@ -237,6 +237,46 @@ th{font-size:11.5px;color:var(--muted);font-weight:600}
 .fill{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:#5C6B7A}
 .fill.over{background:var(--warn)}
 .metaline{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink);border-radius:2px}
+.pipe{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+@media(max-width:900px){.pipe{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.pipe .st{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:10px 10px 9px;display:grid;gap:3px;position:relative}
+.pipe .st .ic{font-size:20px;line-height:1}
+.pipe .st b{font:800 22px/1.1 var(--display)}
+.pipe .st span{font-size:11.5px;color:var(--muted);line-height:1.25}
+.pipe .st .dots{display:flex;gap:3px;flex-wrap:wrap;min-height:10px}
+.pipe .st .dots i{width:10px;height:10px;border-radius:50%}
+.pipe .st.empty-st{opacity:.55}
+.health{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.hbox{border-radius:14px;padding:10px 12px;display:flex;align-items:center;gap:10px;font-weight:600;font-size:13px}
+.hbox b{font:800 26px/1 var(--display)}
+.hbox.red{background:var(--chile-soft);color:var(--chile-ink)}
+.hbox.amber{background:var(--warn-soft);color:#8A5200}
+.hbox.green{background:var(--ok-soft);color:#17734F}
+@media(max-width:560px){.hbox{flex-direction:column;align-items:flex-start;gap:2px;font-size:12px}}
+.lv{display:grid;grid-template-columns:96px minmax(0,1fr);gap:14px;align-items:center;background:var(--paper);border:1px solid var(--line);border-left:7px solid var(--c);border-radius:16px;padding:12px 14px;text-align:left;width:100%}
+.lv.red{--c:var(--chile);background:linear-gradient(90deg,#FDF1EE,var(--paper) 40%)}
+.lv.amber{--c:var(--warn)}
+.lv.green{--c:var(--ok)}
+.lv .clock{display:grid;place-items:center;text-align:center;border-radius:14px;padding:8px 4px;background:var(--soft)}
+.lv.red .clock{background:var(--chile);color:#fff}
+.lv.amber .clock{background:var(--warn-soft);color:#8A5200}
+.lv.green .clock{background:var(--ok-soft);color:#17734F}
+.lv .clock b{font:800 28px/1 var(--display)}
+.lv .clock small{font-size:11px;font-weight:600;opacity:.85}
+.lv .top-line{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
+.lv .where{font:700 15px/1.3 var(--display)}
+.lv .why{font-size:12.5px}
+.lv.red .why{color:var(--chile-ink);font-weight:600}
+.lv.amber .why{color:#8A5200;font-weight:600}
+.prog{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin:8px 0 6px}
+.prog i{height:8px;border-radius:99px;background:var(--line)}
+.prog i.done{background:#BDB5A8}
+.prog i.now{background:var(--c);box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 25%,transparent)}
+.prog-l{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;font-size:10.5px;color:var(--muted);text-align:center}
+.prog-l span.now{color:var(--ink);font-weight:700}
+@media(max-width:560px){.lv{grid-template-columns:72px minmax(0,1fr);gap:10px;padding:10px}.lv .clock b{font-size:22px}.prog-l{display:none}}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--muted)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
 .alert{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:12px;background:var(--warn-soft);font-size:13px}
 .alert.red{background:var(--chile-soft)}
 tr.click{cursor:pointer}
@@ -347,6 +387,8 @@ const SEED_RAW = [
   ['12:24','Luis E.','atlanta',['guero'],null,'efectivo',225,40,[2],'cancelado','Canceló al ver el costo de envío'],
   ['12:28','Sr. Ramírez','viena',['lupe'],null,'transferencia',285,null,[3],'rechazado','Fuera de zona'],
   ['12:30','Rosa T.','atlanta',['lupita'],'tono','transferencia',130,40,[1,2,4,13],'listo'],
+  ['12:40','Escuela Benito Juárez','colinas',['lupe','tienda'],null,'transferencia',610,40,[1,3],'buscando','Empresa: anticipo'],
+  ['12:46','Karla D.','balboa',['puerto'],null,'efectivo',260,45,[2],'por_aceptar'],
 ];
 const toMin = h => { const [a, b] = h.split(':').map(Number); return a * 60 + b; };
 const SEED = SEED_RAW.map((r, i) => ({id:1028 + i, hora:r[0], h:toMin(r[0]), cli:r[1], col:r[2], rests:r[3], rider:r[4], pago:r[5], comida:r[6], envio:r[7], d:r[8], st:r[9], inc:r[10] || null}));
@@ -372,7 +414,7 @@ const fresh = () => ({
   order:null,
   op:{tab:'aprobar', edit:null},
   res:{rid:'lupe', tab:'pedidos', faltaPick:false, edit:null, prof:null},
-  adm:{tab:'resumen', filtro:'todos', sel:null, corte:{}},
+  adm:{tab:'vivo', filtro:'todos', sel:null, corte:{}},
   rep:{tab:'disponibles', checks:{}},
   toast:{},
 });
@@ -667,7 +709,7 @@ function vOperador(){
     <section class="main">
       <div class="kpis">
         <div class="kpi"><b class="num">${b.operador}</b><span>Por aprobar</span></div>
-        <div class="kpi"><b class="num">${4 + enCurso}</b><span>En curso</span></div>
+        <div class="kpi"><b class="num">${SEED.filter(x => !['entregado','cancelado','rechazado'].includes(x.st)).length + enCurso}</b><span>En curso</span></div>
         <div class="kpi"><b class="num">${done}</b><span>Entregados hoy</span></div>
         <div class="kpi"><b class="num">${mx(envios)}</b><span>Envíos de hoy</span></div>
       </div>
@@ -758,10 +800,46 @@ function admAlerts(){
   });
   return out;
 }
+const STAGE_SHORT = ['Aprobar', 'Cliente', 'Repartidor', 'Cocina', 'Recoger', 'En camino'];
+const STAGE_IC = ['🧾', '📲', '🛵', '👩‍🍳', '🛍️', '🚚'];
+const STAGE_NOW = ['Esperando aprobación del operador', 'Esperando que el cliente acepte el envío', 'Buscando repartidor', 'En preparación en el restaurante', 'Listo, esperando al repartidor', 'En camino con el cliente'];
+const HCOL = {red:'var(--chile)', amber:'var(--warn)', green:'var(--ok)'};
+function totalEl(x){ return x.live ? (Date.now() - S.order.ts.creado) / 60000 : NOW - x.h; }
+function health(x){
+  const k = x.d.length, el = elapsed(x), tot = totalEl(x), rs = el / META[k], rt = tot / META_TOTAL;
+  let lvl = 'green', why = `A tiempo · ${Math.max(0, Math.round(META[k] - el))} min de margen en esta etapa`;
+  if (rs > 1 || rt > 1){ lvl = 'red'; why = rs > 1 ? `Retrasado +${Math.max(1, Math.round(el - META[k]))} min sobre la meta de ${META[k]} min de esta etapa` : `Ya pasó los ${META_TOTAL} min de entrega`; }
+  else if (rs >= .75 || rt >= .8){ lvl = 'amber'; why = rs >= .75 ? `Por retrasarse · le quedan ${Math.max(0, Math.round(META[k] - el))} min en esta etapa` : `Por retrasarse · lleva ${Math.round(tot)} de ${META_TOTAL} min`; }
+  return {k, el, tot, lvl, why};
+}
+const mins = m => m < 1 ? '<1' : String(Math.floor(m));
+function admVivo(){
+  const act = dayRows().filter(x => !['entregado', 'cancelado', 'rechazado'].includes(x.st)).map(x => ({x, h:health(x)})).sort((a, b) => b.h.tot - a.h.tot);
+  const n = l => act.filter(a => a.h.lvl === l).length;
+  const done = dayRows().filter(x => x.st === 'entregado').length;
+  return `<div class="between" style="flex-wrap:wrap;gap:6px"><h3 style="font-size:17px">Pedidos en vivo</h3><span class="small muted">${act.length} en curso · ${done} entregados hoy · actualizado 12:52</span></div>
+  <div class="health">
+    <div class="hbox red"><b class="num">${n('red')}</b><span>Retrasados</span></div>
+    <div class="hbox amber"><b class="num">${n('amber')}</b><span>Por retrasarse</span></div>
+    <div class="hbox green"><b class="num">${n('green')}</b><span>A tiempo</span></div>
+  </div>
+  <div class="pipe">${STAGES.map((s, k) => { const here = act.filter(a => a.h.k === k); return `<div class="st ${here.length ? '' : 'empty-st'}" title="${s}"><span class="ic">${STAGE_IC[k]}</span><b class="num">${here.length}</b><span>${STAGE_SHORT[k]}</span><div class="dots">${here.map(a => `<i style="background:${HCOL[a.h.lvl]}" title="#${a.x.id}"></i>`).join('')}</div></div>`; }).join('')}</div>
+  <div class="between" style="flex-wrap:wrap;gap:6px"><b class="small">Ordenados por tiempo: el que más lleva, arriba</b><div class="legend"><span><i style="background:var(--chile)"></i>Retrasado</span><span><i style="background:var(--warn)"></i>Por retrasarse</span><span><i style="background:var(--ok)"></i>A tiempo</span></div></div>
+  <div class="stack" style="gap:8px">${act.length ? act.map(({x, h}) => `<button class="lv ${h.lvl}" data-act="asel" data-arg="${x.id}">
+    <div class="clock"><b class="num">${mins(h.tot)}</b><small>min en total</small></div>
+    <div>
+      <div class="top-line"><b>#${x.id}</b><span>${esc(x.cli)}</span>${x.live ? '<span class="tag red">En vivo</span>' : ''}<span class="small muted">${col(x.col).name} · ${x.rests.map(id => rest(id).emoji).join(' ')} ${x.rider ? '· 🛵 ' + rider(x.rider).name : ''}</span></div>
+      <div class="where" style="margin-top:4px">${STAGE_IC[h.k]} ${STAGE_NOW[h.k]} · <span class="num">${mins(h.el)} min</span></div>
+      <div class="prog">${STAGES.map((_, j) => `<i class="${j < h.k ? 'done' : j === h.k ? 'now' : ''}"></i>`).join('')}</div>
+      <div class="prog-l">${STAGE_SHORT.map((t, j) => `<span class="${j === h.k ? 'now' : ''}">${t}</span>`).join('')}</div>
+      <div class="why" style="margin-top:4px">${h.lvl === 'red' ? '⚠️ ' : h.lvl === 'amber' ? '⏳ ' : '✓ '}${esc(h.why)}</div>
+    </div></button>${S.adm.sel === x.id ? admDetalle(x) : ''}`).join('') : '<div class="empty">No hay pedidos en curso.</div>'}</div>
+  <p class="small muted" style="margin:0">Metas por etapa: aprobar ${META[0]} · cliente ${META[1]} · repartidor ${META[2]} · cocina ${META[3]} · recoger ${META[4]} · camino ${META[5]} min. Total: ${META_TOTAL} min. Toca un pedido para ver su línea de tiempo.</p>`;
+}
 function vAdmin(){
   const al = admAlerts();
-  const nav = [['resumen', 'Resumen del día', al.length], ['pedidos', 'Pedidos y tiempos', 0], ['restaurantes', 'Restaurantes', 0], ['repartidores', 'Repartidores y efectivo', 0]];
-  const main = ({resumen:admResumen, pedidos:admPedidos, restaurantes:admRestaurantes, repartidores:admRepartidores})[S.adm.tab]();
+  const nav = [['vivo', 'Pedidos en vivo', al.length], ['resumen', 'Resumen del día', 0], ['pedidos', 'Pedidos y tiempos', 0], ['restaurantes', 'Restaurantes', 0], ['repartidores', 'Repartidores y efectivo', 0]];
+  const main = ({vivo:admVivo, resumen:admResumen, pedidos:admPedidos, restaurantes:admRestaurantes, repartidores:admRepartidores})[S.adm.tab]();
   return wide(`<div class="app">
     <nav class="side"><div class="who">Administración<br><span style="font:500 11.5px var(--body);color:#A79F94">La Calle del Hambre · hoy, 12:52</span></div>${nav.map(n => `<button class="navb" aria-current="${S.adm.tab === n[0]}" data-act="admtab" data-arg="${n[0]}"><span>${n[1]}</span>${n[2] ? `<span class="badge">${n[2]}</span>` : ''}</button>`).join('')}
     <div style="margin-top:auto;padding:10px 8px 0;font-size:11.5px;color:#A79F94">Datos de ejemplo del día más el pedido en vivo de la demo.</div></nav>
@@ -1178,7 +1256,7 @@ const A = {
   deliver: () => { S.order.status = 'entregado'; toast('repartidor', 'Entregado y cobrado.'); },
   admtab: v => { S.adm.tab = v; },
   afiltro: v => { S.adm.filtro = v; },
-  asel: v => { const id = Number(v); S.adm.tab = 'pedidos'; S.adm.sel = S.adm.sel === id ? null : id; },
+  asel: v => { const id = Number(v); if (S.adm.tab !== 'vivo') S.adm.tab = 'pedidos'; S.adm.sel = S.adm.sel === id ? null : id; },
   corte: v => { S.adm.corte[v] = true; toast('admin', `Corte de ${rider(v).name} registrado.`); },
   pnew: () => { S.res.edit = {id:null, d:{name:'', price:0, desc:'', photo:null, kind:'', disp:true}, sugs:[], det:'', tono:'Antojable'}; },
   pedit: v => { const i = item(v); S.res.edit = {id:i.id, d:{name:i.name, price:i.price, desc:i.desc || '', photo:i.photo, kind:i.kind || '', disp:!S.agotados[i.id]}, sugs:[], det:'', tono:'Antojable'}; },
@@ -1278,6 +1356,7 @@ document.addEventListener('change', e => {
   }
 });
 render();
+setInterval(() => { if (S.role === 'admin' && S.adm.tab === 'vivo' && S.order && !document.activeElement.matches('input,textarea')) render(); }, 20000);
 </script>
 </body>
 </html>
