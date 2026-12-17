@@ -201,6 +201,21 @@ th{font-size:11.5px;color:var(--muted);font-weight:600}
 .clamp{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
 .photo-box{aspect-ratio:4/3;border-radius:14px;border:1.5px dashed var(--line);display:grid;place-items:center;background:var(--soft);overflow:hidden;color:var(--muted);text-align:center;font-size:13px}
 .photo-box img{width:100%;height:100%;object-fit:cover}
+.rest .pic{overflow:hidden}.rest .pic img{width:100%;height:100%;object-fit:cover}
+.rest.closed{opacity:.6}
+.closed-tag{display:inline-flex;gap:6px;align-items:center;font-size:12px;font-weight:700;color:var(--chile)}
+.closed-tag::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--chile)}
+.cover{position:relative;height:120px;display:grid;place-items:center;font-size:44px}
+.cover>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cover .logo{position:absolute;left:14px;bottom:-22px;width:56px;height:56px;border-radius:16px;border:3px solid var(--paper);background:var(--paper);display:grid;place-items:center;font-size:28px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.cover .logo img{width:100%;height:100%;object-fit:cover}
+.cover-edit{aspect-ratio:16/6;border-radius:14px;border:1.5px dashed var(--line);display:grid;place-items:center;overflow:hidden;color:var(--muted);font-size:13px;text-align:center;position:relative}
+.cover-edit img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.logo-edit{width:84px;height:84px;border-radius:20px;border:1.5px dashed var(--line);display:grid;place-items:center;overflow:hidden;font-size:34px;flex:none}
+.logo-edit img{width:100%;height:100%;object-fit:cover}
+.days{display:flex;flex-wrap:wrap;gap:6px}.days .chip{min-width:40px;justify-content:center}
+.meter{height:8px;border-radius:99px;background:var(--soft);overflow:hidden}.meter i{display:block;height:100%;background:var(--ok);border-radius:99px}
+.mini-phone{border:1px solid var(--line);border-radius:18px;overflow:hidden;background:var(--paper)}
 .ai{border-radius:16px;padding:14px;background:linear-gradient(135deg,#F3EFFF,#FFF6E5);border:1px solid #E2D9FF;display:grid;gap:10px}
 .ai h4{font-size:14.5px}
 .sug{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:grid;gap:6px;font-size:13px}
@@ -261,6 +276,16 @@ const CATS = [
   {id:'todos', name:'Todos'},{id:'desayunos', name:'Desayunos'},{id:'corrida', name:'Comida corrida'},
   {id:'tacos', name:'Taquerías'},{id:'tortas', name:'Tortas'},{id:'mariscos', name:'Mariscos'},{id:'tienda', name:'Tienda'},
 ];
+const DIAS = ['L','M','Mi','J','V','S','D'];
+const HOY = 3; /* jueves en la demo; la hora es 12:52 */
+const HORARIOS = {
+  lupe:{abre:'12:00', cierra:'17:00', tel:'55 1111 2222'},
+  esquina:{abre:'07:30', cierra:'14:00', dias:[1,1,1,1,1,1,1], tel:'55 2222 3333'},
+  guero:{abre:'12:00', cierra:'23:30', dias:[1,1,1,1,1,1,1], tel:'55 3333 4444'},
+  lupita:{abre:'13:30', cierra:'22:00', tel:'55 4444 5555'},
+  puerto:{abre:'11:00', cierra:'18:00', dias:[0,1,1,1,1,1,1], tel:'55 5555 6666'},
+  tienda:{abre:'08:00', cierra:'23:00', dias:[1,1,1,1,1,1,1], tel:'55 6666 7777'},
+};
 const RESTS = [
   {id:'lupe', name:'Fonda Doña Lupe', cat:'corrida', emoji:'🍲', bg:'#FCE9E4', time:'25–35 min', blurb:'Comida corrida del día'},
   {id:'esquina', name:'Desayunos La Esquina', cat:'desayunos', emoji:'🍳', bg:'#FFF3DC', time:'20–30 min', blurb:'Chilaquiles, molletes y más'},
@@ -339,13 +364,14 @@ const fresh = () => ({
   nuevo:true,
   agotados:{enchi:true},
   items: ITEMS.map(i => ({...i, photo:null})),
+  rests: RESTS.map(r => ({...r, logo:null, cover:null, pausa:false, aviso:'', dias:[1,1,1,1,1,1,0], abre:'08:00', cierra:'18:00', tel:'', ...(HORARIOS[r.id] || {})})),
   menuDia:{primer:['Sopa de fideo','Arroz rojo','Crema de elote'], segundo:['Pollo en mole','Bistec a la mexicana','Chiles rellenos'], hora:'12:40'},
   cli:{view:'home', cat:'todos', rid:null, sheet:null},
   cart:[],
   form:{nombre:'María López', tel:'55 1234 5678', colonia:'balboa', calle:'Av. Minotauro 24', refs:'Privada, casa con portón negro', privada:true, ubicacion:false, pago:'transferencia', cambio:''},
   order:null,
   op:{tab:'aprobar', edit:null},
-  res:{rid:'lupe', tab:'pedidos', faltaPick:false, edit:null},
+  res:{rid:'lupe', tab:'pedidos', faltaPick:false, edit:null, prof:null},
   adm:{tab:'resumen', filtro:'todos', sel:null, corte:{}},
   rep:{tab:'disponibles', checks:{}},
   toast:{},
@@ -357,7 +383,18 @@ let nextId = 1048;
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const mx = n => '$' + Number(n||0).toLocaleString('es-MX');
-const rest = id => RESTS.find(r => r.id === id);
+const rest = id => S.rests.find(r => r.id === id);
+const hm = t => { const [h, m] = t.split(':').map(Number); return h * 60 + m; };
+const h12 = t => { let [h, m] = t.split(':').map(Number); const pm = h >= 12; h = h % 12 || 12; return `${h}${m ? ':' + String(m).padStart(2, '0') : ''} ${pm ? 'pm' : 'am'}`; };
+function openState(r){
+  if (r.pausa) return {open:false, why:'No está recibiendo pedidos por ahora'};
+  const now = 12 * 60 + 52;
+  if (r.dias[HOY] && now >= hm(r.abre) && now < hm(r.cierra)) return {open:true, why:`Abierto hasta las ${h12(r.cierra)}`};
+  if (r.dias[HOY] && now < hm(r.abre)) return {open:false, why:`Abre hoy a las ${h12(r.abre)}`};
+  for (let k = 1; k <= 7; k++){ const d = (HOY + k) % 7; if (r.dias[d]) return {open:false, why:`Abre ${k === 1 ? 'mañana' : ['el lunes','el martes','el miércoles','el jueves','el viernes','el sábado','el domingo'][d]} a las ${h12(r.abre)}`}; }
+  return {open:false, why:'Cerrado'};
+}
+const diasTxt = d => { const on = DIAS.filter((_, k) => d[k]); return on.length === 7 ? 'Todos los días' : on.length ? on.join(' · ') : 'Sin días'; };
 const item = id => S.items.find(i => i.id === id);
 const col = id => COLONIAS.find(c => c.id === id);
 const rider = id => RIDERS.find(r => r.id === id);
@@ -472,7 +509,7 @@ function cartBar(){
   return `<div class="cartbar"><button class="btn block" data-act="cv" data-arg="cart"><span>Ver pedido · ${n} ${n === 1 ? 'producto' : 'productos'}</span><span class="num">${mx(subtotal(S.cart))}</span></button></div>`;
 }
 function cHome(){
-  const list = RESTS.filter(r => S.cli.cat === 'todos' || r.cat === S.cli.cat);
+  const list = S.rests.filter(r => S.cli.cat === 'todos' || r.cat === S.cli.cat).sort((a, b) => openState(b).open - openState(a).open);
   return `
   <div class="hero">
     <div class="between"><span class="open">Abierto ahora</span><span class="small muted">📍 Entregamos en tu colonia</span></div>
@@ -482,20 +519,34 @@ function cHome(){
   </div>
   <div class="pad stack">
     ${S.cli.cat === 'todos' || S.cli.cat === 'corrida' ? `<div class="note blue"><b>Comida corrida de hoy</b> · ${esc(S.menuDia.segundo.join(', '))}. Actualizado ${S.menuDia.hora} por Fonda Doña Lupe.</div>` : ''}
-    ${list.map(r => `<button class="rest" data-act="open" data-arg="${r.id}"><div class="pic" style="background:${r.bg}">${r.emoji}</div><div><h4>${r.name}</h4><div class="small muted">${r.blurb}</div><div class="small muted">⏱ ${r.time}</div></div></button>`).join('')}
+    ${list.map(restCard).join('')}
   </div>${cartBar()}`;
+}
+function restCard(r){
+  const st = openState(r);
+  return `<button class="rest ${st.open ? '' : 'closed'}" data-act="open" data-arg="${r.id}"><div class="pic" style="background:${r.bg}">${r.logo ? `<img src="${r.logo}" alt="">` : r.emoji}</div><div><h4>${esc(r.name)}</h4><div class="small muted">${esc(r.blurb)}</div><div class="small ${st.open ? 'muted' : ''}">${st.open ? `⏱ ${esc(r.time)}` : `<span class="closed-tag">${esc(st.why)}</span>`}</div></div></button>`;
+}
+function restHead(r){
+  const st = openState(r);
+  return `<div class="cover" style="background:${r.bg}">${r.cover ? `<img src="${r.cover}" alt="">` : r.logo ? '' : r.emoji}${r.logo || r.cover ? `<div class="logo">${r.logo ? `<img src="${r.logo}" alt="">` : r.emoji}</div>` : ''}</div>
+  <div class="pad" style="${r.logo || r.cover ? 'padding-top:30px' : ''}">
+    <h3 style="font-size:18px" data-pv="name">${esc(r.name)}</h3>
+    <div class="small muted" style="margin-top:2px">${esc(r.blurb)}</div>
+    <div class="row small" style="gap:10px;margin-top:6px;flex-wrap:wrap">${st.open ? `<span class="open">${esc(st.why)}</span><span class="muted">⏱ ${esc(r.time)}</span>` : `<span class="closed-tag">${esc(st.why)}</span>`}</div>
+    ${r.aviso ? `<div class="note" style="margin-top:10px">📣 ${esc(r.aviso)}</div>` : ''}
+  </div>`;
 }
 function cRest(){
   const r = rest(S.cli.rid);
   return `
-  <div class="bar"><button class="back" data-act="cv" data-arg="home" aria-label="Regresar">‹</button><h3>${r.name}</h3></div>
-  <div style="background:${r.bg};padding:18px 16px;font-size:44px;text-align:center">${r.emoji}</div>
-  <div class="pad">
-    <div class="small muted">⏱ ${r.time} · ${r.blurb}</div>
+  <div class="bar"><button class="back" data-act="cv" data-arg="home" aria-label="Regresar">‹</button><h3>${esc(r.name)}</h3></div>
+  ${restHead(r)}
+  <div class="pad" style="padding-top:0">
+    ${!openState(r).open ? '<div class="note red">Por ahora no puedes pedir aquí. Puedes ver el menú.</div>' : ''}
     ${r.id === 'lupe' ? `<div class="note blue" style="margin-top:10px"><b>Menú de hoy</b><br>1er tiempo: ${esc(S.menuDia.primer.join(', '))}<br>2º tiempo: ${esc(S.menuDia.segundo.join(', '))}</div>` : ''}
     <div style="margin-top:6px">${S.items.filter(i => i.rid === r.id).map(i => {
-      const off = S.agotados[i.id];
-      return `<button class="item ${off ? 'off' : ''}" data-act="sheet" data-arg="${i.id}" ${off ? 'disabled' : ''}><div><h4>${esc(i.name)}</h4><div class="small muted">${esc(i.desc)}</div><div class="p num">${mx(i.price)}</div></div><div class="thumb" style="background:${r.bg}">${i.photo ? `<img src="${i.photo}" alt="">` : r.emoji}${off ? '<span class="tag">Agotado</span>' : '<span class="add">+</span>'}</div></button>`;
+      const off = S.agotados[i.id] || !openState(r).open;
+      return `<button class="item ${off ? 'off' : ''}" data-act="sheet" data-arg="${i.id}" ${off ? 'disabled' : ''}><div><h4>${esc(i.name)}</h4><div class="small muted">${esc(i.desc)}</div><div class="p num">${mx(i.price)}</div></div><div class="thumb" style="background:${r.bg}">${i.photo ? `<img src="${i.photo}" alt="">` : r.emoji}${S.agotados[i.id] ? '<span class="tag">Agotado</span>' : off ? '' : '<span class="add">+</span>'}</div></button>`;
     }).join('')}</div>
   </div>${cartBar()}`;
 }
@@ -793,7 +844,7 @@ function admDetalle(x){
 }
 function admRestaurantes(){
   const rows = dayRows();
-  const data = RESTS.map(r => {
+  const data = S.rests.map(r => {
     const xs = rows.filter(x => x.rests.includes(r.id)), done = xs.filter(x => x.st === 'entregado');
     const prep = avg(done.map(x => x.d[3]).filter(v => v !== undefined));
     const faltas = xs.filter(x => x.inc && x.inc.startsWith('Faltante')).length;
@@ -832,13 +883,14 @@ function vRestaurante(){
   const live = o && o.rests[r.id] && ['asignado','en_camino','entregado'].includes(o.status) ? o : null;
   const activos = (SEED_ACTIVE[r.id] || 0) + (live && ['nuevo','preparando','listo'].includes(o.rests[r.id].status) ? 1 : 0);
   const pend = id => o && o.rests[id] && o.status === 'asignado' && !['listo','recogido'].includes(o.rests[id].status) ? 1 : 0;
-  const main = S.res.tab === 'pedidos' ? resPedidos(r, live, activos) : resMenu(r);
+  const main = S.res.tab === 'pedidos' ? resPedidos(r, live, activos) : S.res.tab === 'perfil' ? resPerfil(r) : resMenu(r);
   return wide(`<div class="app">
-    <nav class="side"><div class="who">${r.emoji} ${r.name}</div>
+    <nav class="side"><div class="who">${r.emoji} ${esc(r.name)}</div>
       <button class="navb" aria-current="${S.res.tab === 'pedidos'}" data-act="restab" data-arg="pedidos"><span>Pedidos</span>${pend(r.id) ? '<span class="badge">1</span>' : ''}</button>
       <button class="navb" aria-current="${S.res.tab === 'menu'}" data-act="restab" data-arg="menu"><span>${r.id === 'lupe' ? 'Menú del día y agotados' : 'Menú y agotados'}</span></button>
+      <button class="navb" aria-current="${S.res.tab === 'perfil'}" data-act="restab" data-arg="perfil"><span>Mi perfil</span>${r.pausa ? '<span class="badge">Pausa</span>' : ''}</button>
       <div style="margin-top:auto;padding:10px 8px 0;font-size:11.5px;color:#A79F94">Ver como otro restaurante:</div>
-      ${RESTS.map(x => x.id !== r.id ? `<button class="navb" data-act="resid" data-arg="${x.id}" style="font-weight:500;font-size:12.5px"><span>${x.emoji} ${x.name}</span>${pend(x.id) ? '<span class="badge">1</span>' : ''}</button>` : '').join('')}
+      ${S.rests.map(x => x.id !== r.id ? `<button class="navb" data-act="resid" data-arg="${x.id}" style="font-weight:500;font-size:12.5px"><span>${x.emoji} ${esc(x.name)}</span>${pend(x.id) ? '<span class="badge">1</span>' : ''}</button>` : '').join('')}
     </nav>
     <section class="main">${main}</section></div>`, 'restaurante');
 }
@@ -925,6 +977,73 @@ function resEditor(r){
       <div class="card"><b class="small muted">Así lo ve el cliente</b>
         <div class="item" style="border:0"><div><h4 id="pv-name">${esc(d.name) || 'Nombre del producto'}</h4><div class="small muted" id="pv-desc">${esc(d.desc) || 'Descripción del producto'}</div><div class="p num" id="pv-price">${mx(d.price)}</div></div><div class="thumb" style="background:${r.bg}">${d.photo ? `<img src="${d.photo}" alt="">` : r.emoji}<span class="add">+</span></div></div>
       </div>
+    </div>
+  </div>`;
+}
+
+function profDraft(r){ return {logo:r.logo, cover:r.cover, name:r.name, blurb:r.blurb, cat:r.cat, time:r.time, pausa:r.pausa, aviso:r.aviso, dias:[...r.dias], abre:r.abre, cierra:r.cierra, tel:r.tel}; }
+function profScore(d){
+  const checks = [['Logo', !!d.logo], ['Foto de portada', !!d.cover], ['Descripción', d.blurb.trim().length >= 10], ['Horario', d.dias.some(Boolean)], ['Teléfono', !!d.tel.trim()]];
+  return {checks, pct: Math.round(checks.filter(c => c[1]).length / checks.length * 100)};
+}
+function profPreview(r, d){
+  const v = {...r, ...d};
+  return `<div class="mini-phone">${restHead(v)}</div>
+    <b class="small muted" style="display:block;margin-top:12px">En la lista de restaurantes</b>
+    <div style="margin-top:6px">${restCard(v).replace('<button', '<div').replace(/<\/button>$/, '</div>')}</div>`;
+}
+function resPerfil(r){
+  const d = S.res.prof || (S.res.prof = profDraft(r)), sc = profScore(d), st = openState({...r, ...d});
+  const dirty = JSON.stringify(d) !== JSON.stringify(profDraft(r));
+  return `<div class="between"><h3 style="font-size:17px">Mi perfil</h3><span class="small muted">Así te ven los clientes en la app</span></div>
+  <div class="card between" style="gap:12px">
+    <div><b>${d.pausa ? '⏸ Pedidos en pausa' : st.open ? '🟢 Recibiendo pedidos' : '🔴 Cerrado por horario'}</b><div class="small muted">${d.pausa ? 'Los clientes ven tu menú pero no pueden pedir. Úsalo si te saturas o se acaba el gas.' : esc(st.why)}</div></div>
+    <button class="switch" role="switch" aria-checked="${!d.pausa}" data-act="ppausa" aria-label="Recibir pedidos"></button>
+  </div>
+  <div class="cols">
+    <div class="stack">
+      <div class="card stack">
+        <b>Imagen</b>
+        <div class="field"><span>Foto de portada</span>
+          <div class="cover-edit" style="background:${r.bg}">${d.cover ? `<img src="${d.cover}" alt="">` : '<div>🖼️<br>Sin portada · la foto de tu local o tu platillo estrella</div>'}</div>
+          <div class="row" style="flex-wrap:wrap"><label class="btn line sm" style="cursor:pointer">📷 Subir portada<input type="file" accept="image/*" data-photo="cover" hidden></label>${d.cover ? '<button class="ghost" data-act="pimg0" data-arg="cover">Quitar</button>' : ''}</div>
+        </div>
+        <div class="row" style="gap:14px;align-items:center">
+          <div class="logo-edit" style="background:${r.bg}">${d.logo ? `<img src="${d.logo}" alt="">` : r.emoji}</div>
+          <div class="field" style="flex:1"><span>Logo</span><div class="row" style="flex-wrap:wrap"><label class="btn line sm" style="cursor:pointer">📷 Subir logo<input type="file" accept="image/*" data-photo="logo" hidden></label>${d.logo ? '<button class="ghost" data-act="pimg0" data-arg="logo">Quitar</button>' : ''}</div><span style="font-weight:400">Cuadrado, fondo liso. Si no tienes, usamos el ícono.</span></div>
+        </div>
+      </div>
+      <div class="card stack">
+        <b>Datos del negocio</b>
+        <label class="field"><span>Nombre del negocio</span><input data-pf="name" value="${esc(d.name)}" maxlength="40"></label>
+        <label class="field"><span>Descripción corta</span><input data-pf="blurb" value="${esc(d.blurb)}" maxlength="60" placeholder="Ej. Tacos al pastor al carbón desde 1998"><div class="counter" id="blurb-count">${d.blurb.length}/60</div></label>
+        <div class="field"><span>Categoría</span><div class="slots">${CATS.filter(c => c.id !== 'todos').map(c => `<button class="chip" aria-pressed="${d.cat === c.id}" data-act="pcat" data-arg="${c.id}">${c.name}</button>`).join('')}</div></div>
+        <div class="field"><span>Tiempo de preparación habitual</span><div class="slots">${['10–20 min','15–25 min','20–30 min','25–35 min','30–40 min'].map(t => `<button class="chip" aria-pressed="${d.time === t}" data-act="ptime" data-arg="${t}">${t}</button>`).join('')}</div></div>
+        <label class="field"><span>Teléfono del encargado (solo lo ven La Calle del Hambre y los repartidores)</span><input data-pf="tel" value="${esc(d.tel)}" inputmode="tel" placeholder="55 0000 0000"></label>
+      </div>
+      <div class="card stack">
+        <b>Horario</b>
+        <div class="field"><span>Días que abres</span><div class="days">${DIAS.map((x, k) => `<button class="chip" aria-pressed="${!!d.dias[k]}" data-act="pdia" data-arg="${k}">${x}</button>`).join('')}</div></div>
+        <div class="row" style="gap:10px">
+          <label class="field" style="flex:1"><span>Abre</span><input type="time" data-pf="abre" value="${d.abre}"></label>
+          <label class="field" style="flex:1"><span>Cierra</span><input type="time" data-pf="cierra" value="${d.cierra}"></label>
+        </div>
+        <span class="small muted">Fuera de horario la app no deja pedirte. Ya nadie tiene que avisar por WhatsApp que cerraste.</span>
+      </div>
+      <div class="card stack">
+        <b>Aviso para clientes (opcional)</b>
+        <label class="field"><span>Se muestra arriba de tu menú</span><input data-pf="aviso" value="${esc(d.aviso)}" maxlength="80" placeholder="Ej. Hoy cerramos a las 4 pm · Nuevo: aguachile de mango"></label>
+      </div>
+      <div class="row" style="flex-wrap:wrap"><button class="btn ok" data-act="pfsave" ${dirty ? '' : 'disabled'}>Guardar cambios</button>${dirty ? '<button class="btn line" data-act="pfundo">Descartar</button>' : '<span class="small muted">Sin cambios por guardar</span>'}</div>
+    </div>
+    <div class="stack">
+      <div class="card stack">
+        <div class="between"><b>Perfil completo</b><b class="num">${sc.pct}%</b></div>
+        <div class="meter"><i style="width:${sc.pct}%"></i></div>
+        <div class="small">${sc.checks.map(c => `<div>${c[1] ? '✅' : '⬜'} ${c[0]}</div>`).join('')}</div>
+        <span class="small muted">💡 Los restaurantes con logo, portada y descripción reciben más pedidos.</span>
+      </div>
+      <div class="card"><b class="small muted">Así te ve el cliente</b><div style="margin-top:8px" id="prof-pv">${profPreview(r, d)}</div></div>
     </div>
   </div>`;
 }
@@ -1032,8 +1151,15 @@ const A = {
   reptab: v => { S.rep.tab = v; },
   take: () => { S.order.rider = ME_RIDER; S.order.status = 'asignado'; S.rep.tab = 'mio'; toast('repartidor', 'Es tuyo. Ya avisamos a los restaurantes.'); },
   assign: v => { S.order.rider = v; S.order.status = 'asignado'; toast('operador', `Asignado a ${rider(v).name}.`); },
-  restab: v => { S.res.tab = v; },
-  resid: v => { S.res.rid = v; S.res.faltaPick = false; },
+  restab: v => { S.res.tab = v; S.res.prof = null; S.res.edit = null; },
+  resid: v => { S.res.rid = v; S.res.faltaPick = false; S.res.prof = null; S.res.edit = null; },
+  ppausa: () => { const r = rest(S.res.rid); r.pausa = !r.pausa; if (S.res.prof) S.res.prof.pausa = r.pausa; toast('restaurante', r.pausa ? 'Pedidos en pausa. Los clientes ven que no estás recibiendo.' : 'Listo, ya estás recibiendo pedidos.'); },
+  pcat: v => { S.res.prof.cat = v; },
+  ptime: v => { S.res.prof.time = v; },
+  pdia: v => { const d = S.res.prof.dias; d[v] = d[v] ? 0 : 1; },
+  pimg0: v => { S.res.prof[v] = null; },
+  pfundo: () => { S.res.prof = null; },
+  pfsave: () => { const d = S.res.prof; if (!d.name.trim()) { toast('restaurante', 'Escribe el nombre del negocio.'); return; } Object.assign(rest(S.res.rid), {...d, dias:[...d.dias], name:d.name.trim(), blurb:d.blurb.trim()}); S.res.prof = null; toast('restaurante', 'Perfil guardado. Los clientes ya lo ven así.'); },
   tiempo: v => { const st = S.order.rests[S.res.rid]; st.tiempo = v; st.status = 'preparando'; },
   faltapick: () => { S.res.faltaPick = !S.res.faltaPick; },
   faltaset: v => { const l = S.order.lines.find(x => x.key === v); S.order.falta = {rid:l.rid, key:l.key, itemId:l.id, name:l.name, decision:null}; S.res.faltaPick = false; const st = S.order.rests[l.rid]; if (st.status === 'nuevo') st.status = 'preparando'; toast('restaurante', 'Avisamos al cliente. Sigue con lo demás.'); },
@@ -1119,9 +1245,27 @@ document.addEventListener('input', e => {
     set('desc-count', `${(d.desc || '').length}/160`); set('pv-name', d.name || 'Nombre del producto'); set('pv-desc', d.desc || 'Descripción del producto'); set('pv-price', mx(d.price));
     const g = document.getElementById('pgen-btn'); if (g) g.disabled = !d.name.trim(); const h = document.getElementById('pgen-hint'); if (h) h.hidden = !!d.name.trim(); }
   if ('pdai' in t.dataset && S.res.edit) S.res.edit.det = t.value;
+  if (t.dataset.pf && S.res.prof){ S.res.prof[t.dataset.pf] = t.value; profLive(); }
 });
+function profLive(){
+  const r = rest(S.res.rid), d = S.res.prof, pv = document.getElementById('prof-pv');
+  if (pv) pv.innerHTML = profPreview(r, d);
+  const c = document.getElementById('blurb-count'); if (c) c.textContent = `${d.blurb.length}/60`;
+  const sv = document.querySelector('[data-act="pfsave"]'); if (sv) sv.disabled = JSON.stringify(d) === JSON.stringify(profDraft(r));
+}
 document.addEventListener('change', e => {
   const t = e.target;
+  if (t.dataset.photo && t.files && t.files[0] && S.res.prof){
+    const kind = t.dataset.photo, img = new Image(), url = URL.createObjectURL(t.files[0]);
+    img.onload = () => {
+      const max = kind === 'logo' ? 400 : 1200, k = Math.min(1, max / Math.max(img.width, img.height)), c = document.createElement('canvas');
+      c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      S.res.prof[kind] = c.toDataURL('image/jpeg', .85); URL.revokeObjectURL(url); render();
+    };
+    img.src = url;
+    return;
+  }
   if ('photo' in t.dataset && t.files && t.files[0] && S.res.edit){
     const img = new Image(), url = URL.createObjectURL(t.files[0]);
     img.onload = () => {
