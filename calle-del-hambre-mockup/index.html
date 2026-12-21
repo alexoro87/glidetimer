@@ -237,54 +237,38 @@ th{font-size:11.5px;color:var(--muted);font-weight:600}
 .fill{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:#5C6B7A}
 .fill.over{background:var(--warn)}
 .metaline{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink);border-radius:2px}
-.pipe{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
-@media(max-width:900px){.pipe{grid-template-columns:repeat(3,minmax(0,1fr))}}
-.pipe .st{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:10px 10px 9px;display:grid;gap:3px;position:relative}
-.pipe .st .ic{font-size:20px;line-height:1}
-.pipe .st b{font:800 22px/1.1 var(--display)}
-.pipe .st span{font-size:11.5px;color:var(--muted);line-height:1.25}
-.pipe .st .dots{display:flex;gap:3px;flex-wrap:wrap;min-height:10px}
-.pipe .st .dots i{width:10px;height:10px;border-radius:50%}
-.pipe .st.empty-st{opacity:.55}
-.health{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.hbox{border-radius:14px;padding:10px 12px;display:flex;align-items:center;gap:10px;font-weight:600;font-size:13px}
-.hbox b{font:800 26px/1 var(--display)}
-.hbox.red{background:var(--chile-soft);color:var(--chile-ink)}
-.hbox.amber{background:var(--warn-soft);color:#8A5200}
-.hbox.green{background:var(--ok-soft);color:#17734F}
-@media(max-width:560px){.hbox{flex-direction:column;align-items:flex-start;gap:2px;font-size:12px}}
-.lv{display:grid;grid-template-columns:96px minmax(0,1fr);gap:14px;align-items:center;background:var(--paper);border:1px solid var(--line);border-left:7px solid var(--c);border-radius:16px;padding:12px 14px;text-align:left;width:100%}
-.lv.red{--c:var(--chile);background:linear-gradient(90deg,#FDF1EE,var(--paper) 40%)}
-.lv.amber{--c:var(--warn)}
-.lv.green{--c:var(--ok)}
-.lv .clock{display:grid;place-items:center;text-align:center;border-radius:14px;padding:8px 4px;background:var(--soft)}
-.lv.red .clock{background:var(--chile);color:#fff}
-.lv.amber .clock{background:var(--warn-soft);color:#8A5200}
-.lv.green .clock{background:var(--ok-soft);color:#17734F}
-.lv .clock b{font:800 28px/1 var(--display)}
-.lv .clock small{font-size:11px;font-weight:600;opacity:.85}
-.lv .top-line{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
-.lv .where{font:700 15px/1.3 var(--display)}
-.lv .why{font-size:12.5px}
-.lv.red .why{color:var(--chile-ink);font-weight:600}
-.lv.amber .why{color:#8A5200;font-weight:600}
-.prog{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin:8px 0 6px}
-.prog i{height:8px;border-radius:99px;background:var(--line)}
-.prog i.done{background:#BDB5A8}
-.prog i.now{background:var(--c);box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 25%,transparent)}
-.prog-l{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;font-size:10.5px;color:var(--muted);text-align:center}
-.prog-l span.now{color:var(--ink);font-weight:700}
-@media(max-width:560px){.lv{grid-template-columns:72px minmax(0,1fr);gap:10px;padding:10px}.lv .clock b{font-size:22px}.prog-l{display:none}}
+.calm{display:flex;gap:12px;align-items:center;padding:14px 16px;border-radius:16px;font-size:13.5px}
+.calm .big{font-size:30px;line-height:1}
+.calm h3{font-size:17px}
+.calm.green{background:var(--ok-soft);color:#14593D}
+.calm.amber{background:var(--warn-soft);color:#6B4300}
+.calm.red{background:var(--chile-soft);color:var(--chile-ink)}
+.todo{display:grid;gap:6px}
+.todo button{display:flex;gap:10px;align-items:center;text-align:left;width:100%;padding:9px 12px;border-radius:12px;background:var(--paper);border:1px solid #F2C5BC;font-size:13px}
+.todo button b.n{font:800 15px var(--display);color:var(--chile-ink);white-space:nowrap}
+.kb-wrap{overflow-x:auto;padding-bottom:4px;margin:0 -2px}
+.kb{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;padding:0 2px}
+@media(max-width:1180px){.kb{grid-template-columns:repeat(6,minmax(128px,1fr));min-width:800px}}
+.kcol{background:#ECE7DE;border-radius:14px;padding:6px;display:grid;gap:7px;align-content:start;min-height:260px}
+.kcol header{display:grid;gap:1px;padding:2px 4px 4px}
+.kcol header .t{display:flex;align-items:flex-start;justify-content:space-between;gap:4px;font-weight:700;font-size:12.5px;line-height:1.25}
+.kcol header .t .c{min-width:22px;height:22px;border-radius:99px;background:var(--paper);display:inline-grid;place-items:center;font-size:12px}
+.kcol header small{font-size:11px;color:var(--muted)}
+.kcol .none{font-size:11.5px;color:var(--muted);text-align:center;padding:14px 4px;border:1.5px dashed #D6CFC3;border-radius:12px}
+.kc{background:var(--paper);border-radius:12px;padding:8px;text-align:left;width:100%;display:grid;gap:4px;border:1.5px solid transparent;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.kc .r1{display:flex;justify-content:space-between;align-items:baseline;gap:6px}
+.kc .min{font:800 19px/1 var(--display);white-space:nowrap}
+.kc .min small{font:600 11px var(--body);margin-left:2px}
+.kc .who{font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kc .meta{font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kc .bar2{height:5px;border-radius:99px;background:var(--line);overflow:hidden}.kc .bar2 i{display:block;height:100%;border-radius:99px}
+.kc .st{font-size:11.5px;font-weight:700}
+.kc.green .min,.kc.green .st{color:#17734F}.kc.green .bar2 i{background:var(--ok)}
+.kc.amber{border-color:#F3C77A;background:#FFFBF2}.kc.amber .min,.kc.amber .st{color:#8A5200}.kc.amber .bar2 i{background:var(--warn)}
+.kc.red{border-color:var(--chile);background:#FFF5F3}.kc.red .min,.kc.red .st{color:var(--chile-ink)}.kc.red .bar2 i{background:var(--chile)}
+.kc[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:1px}
 .legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--muted)}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
-.riders{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-.rchip{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:99px;background:var(--paper);border:1px solid var(--line);font-size:12.5px}
-.rchip i{width:9px;height:9px;border-radius:50%;background:var(--ok)}
-.rchip.busy i{background:var(--warn)}.rchip.off{opacity:.55}.rchip.off i{background:#B8B0A4}
-.rate{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.rate button{padding:12px;border-radius:14px;border:1.5px solid var(--line);font-size:24px;background:var(--paper)}
-.rate button[aria-pressed=true]{border-color:var(--chile);background:var(--chile-soft)}
-.msg{padding:10px 12px;border-radius:12px;background:#EEF2FF;color:#22308A;font-size:13px}
 .alert{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:12px;background:var(--warn-soft);font-size:13px}
 .alert.red{background:var(--chile-soft)}
 tr.click{cursor:pointer}
@@ -868,28 +852,37 @@ function health(x){
   return {k, el, tot, lvl, why};
 }
 const mins = m => m < 1 ? '<1' : String(Math.floor(m));
+const KB_COLS = ['Por aprobar', 'Esperando al cliente', 'Buscando repartidor', 'En cocina', 'Listo para recoger', 'En camino'];
+function todoFor(x, k){
+  const rd = x.rider ? rider(x.rider).name : null;
+  return ['Apruébalo en el panel del operador', `Llama a ${x.cli.split(' ')[0]} para que confirme`, 'Asígnale un repartidor libre', `Pregunta a ${rest(x.rests[0]).name} cuánto le falta`, `Avisa a ${rd} que ya está listo`, `Llama a ${rd} para ver cómo va`][k];
+}
 function admVivo(){
-  const act = dayRows().filter(x => !['entregado', 'cancelado', 'rechazado'].includes(x.st)).map(x => ({x, h:health(x)})).sort((a, b) => b.h.tot - a.h.tot);
-  const n = l => act.filter(a => a.h.lvl === l).length;
+  const act = dayRows().filter(x => !['entregado', 'cancelado', 'rechazado'].includes(x.st)).map(x => ({x, h:health(x)}));
+  const red = act.filter(a => a.h.lvl === 'red').sort((a, b) => (b.h.el - META[b.h.k]) - (a.h.el - META[a.h.k]));
+  const amber = act.filter(a => a.h.lvl === 'amber');
   const done = dayRows().filter(x => x.st === 'entregado').length;
-  return `<div class="between" style="flex-wrap:wrap;gap:6px"><h3 style="font-size:17px">Pedidos en vivo</h3><span class="small muted">${act.length} en curso · ${done} entregados hoy · actualizado 12:52</span></div>
-  <div class="health">
-    <div class="hbox red"><b class="num">${n('red')}</b><span>Retrasados</span></div>
-    <div class="hbox amber"><b class="num">${n('amber')}</b><span>Por retrasarse</span></div>
-    <div class="hbox green"><b class="num">${n('green')}</b><span>A tiempo</span></div>
-  </div>
-  <div class="pipe">${STAGES.map((s, k) => { const here = act.filter(a => a.h.k === k); return `<div class="st ${here.length ? '' : 'empty-st'}" title="${s}"><span class="ic">${STAGE_IC[k]}</span><b class="num">${here.length}</b><span>${STAGE_SHORT[k]}</span><div class="dots">${here.map(a => `<i style="background:${HCOL[a.h.lvl]}" title="#${a.x.id}"></i>`).join('')}</div></div>`; }).join('')}</div>
-  <div class="between" style="flex-wrap:wrap;gap:6px"><b class="small">Ordenados por tiempo: el que más lleva, arriba</b><div class="legend"><span><i style="background:var(--chile)"></i>Retrasado</span><span><i style="background:var(--warn)"></i>Por retrasarse</span><span><i style="background:var(--ok)"></i>A tiempo</span></div></div>
-  <div class="stack" style="gap:8px">${act.length ? act.map(({x, h}) => `<button class="lv ${h.lvl}" data-act="asel" data-arg="${x.id}">
-    <div class="clock"><b class="num">${mins(h.tot)}</b><small>min en total</small></div>
-    <div>
-      <div class="top-line"><b>#${x.id}</b><span>${esc(x.cli)}</span>${x.live ? '<span class="tag red">En vivo</span>' : ''}<span class="small muted">${col(x.col).name} · ${x.rests.map(id => rest(id).emoji).join(' ')} ${x.rider ? '· 🛵 ' + rider(x.rider).name : ''}</span></div>
-      <div class="where" style="margin-top:4px">${STAGE_IC[h.k]} ${STAGE_NOW[h.k]} · <span class="num">${mins(h.el)} min</span></div>
-      <div class="prog">${STAGES.map((_, j) => `<i class="${j < h.k ? 'done' : j === h.k ? 'now' : ''}"></i>`).join('')}</div>
-      <div class="prog-l">${STAGE_SHORT.map((t, j) => `<span class="${j === h.k ? 'now' : ''}">${t}</span>`).join('')}</div>
-      <div class="why" style="margin-top:4px">${h.lvl === 'red' ? '⚠️ ' : h.lvl === 'amber' ? '⏳ ' : '✓ '}${esc(h.why)}</div>
-    </div></button>${S.adm.sel === x.id ? admDetalle(x) : ''}`).join('') : '<div class="empty">No hay pedidos en curso.</div>'}</div>
-  <p class="small muted" style="margin:0">Metas por etapa: aprobar ${META[0]} · cliente ${META[1]} · repartidor ${META[2]} · cocina ${META[3]} · recoger ${META[4]} · camino ${META[5]} min. Total: ${META_TOTAL} min. Toca un pedido para ver su línea de tiempo.</p>`;
+  const sel = act.find(a => a.x.id === S.adm.sel);
+  const calm = red.length ? `<div class="calm red"><span class="big">🔴</span><div style="flex:1"><h3>${red.length === 1 ? '1 pedido necesita' : `${red.length} pedidos necesitan`} tu atención</h3><div>Lo demás avanza solo: ${act.length - red.length} pedidos van bien.</div></div></div>
+      <div class="todo">${red.map(({x, h}) => `<button data-act="asel" data-arg="${x.id}"><b class="n">+${Math.max(1, Math.round(h.el - META[h.k]))} min</b><span style="flex:1"><b>#${x.id} ${esc(x.cli)}</b> · ${KB_COLS[h.k].toLowerCase()}<br><span class="muted">Qué hacer: ${esc(todoFor(x, h.k))}</span></span><span class="muted">›</span></button>`).join('')}</div>`
+    : amber.length ? `<div class="calm amber"><span class="big">🟡</span><div><h3>Todo avanza. ${amber.length === 1 ? 'Un pedido' : `${amber.length} pedidos`} por vigilar</h3><div>Ninguno va retrasado todavía.</div></div></div>`
+    : `<div class="calm green"><span class="big">🟢</span><div><h3>Todo en orden</h3><div>${act.length} pedidos avanzando a tiempo. No tienes que hacer nada.</div></div></div>`;
+  const card = ({x, h}) => {
+    const pct = Math.min(100, h.el / META[h.k] * 100);
+    return `<button class="kc ${h.lvl}" data-act="asel" data-arg="${x.id}" aria-pressed="${S.adm.sel === x.id}">
+      <div class="r1"><b class="small">#${x.id}${x.live ? ' <span class="muted" style="font-weight:500">demo</span>' : ''}</b><span class="min num">${mins(h.el)}<small>min</small></span></div>
+      <div class="who">${esc(x.cli)}</div>
+      <div class="meta">${x.rests.map(id => rest(id).emoji).join('')} · ${col(x.col).name}${x.rider ? ` · 🛵 ${rider(x.rider).name}` : ''}</div>
+      <div class="bar2"><i style="width:${Math.max(pct, 4)}%"></i></div>
+      <div class="st">${h.lvl === 'red' ? `⚠️ Retrasado +${Math.max(1, Math.round(h.el - META[h.k]))} min` : h.lvl === 'amber' ? `⏳ Quedan ${Math.max(0, Math.round(META[h.k] - h.el))} min` : '✓ A tiempo'}</div>
+    </button>`;
+  };
+  return `<div class="between" style="flex-wrap:wrap;gap:6px"><h3 style="font-size:17px">Pedidos en vivo</h3><span class="small muted">${act.length} en curso · ${done} entregados hoy · 12:52</span></div>
+  ${calm}
+  ${sel ? admDetalle(sel.x) : ''}
+  <div class="between" style="flex-wrap:wrap;gap:6px"><b class="small">Cada columna es una etapa · el número grande son los minutos que lleva ahí</b><div class="legend"><span><i style="background:var(--ok)"></i>A tiempo</span><span><i style="background:var(--warn)"></i>Por vencer</span><span><i style="background:var(--chile)"></i>Retrasado</span></div></div>
+  <div class="kb-wrap"><div class="kb">${KB_COLS.map((t, k) => { const here = act.filter(a => a.h.k === k).sort((a, b) => b.h.el - a.h.el); return `<section class="kcol"><header><div class="t"><span>${STAGE_IC[k]} ${t}</span><span class="c num">${here.length}</span></div><small>Meta ${META[k]} min</small></header>${here.length ? here.map(card).join('') : '<div class="none">Vacío</div>'}</section>`; }).join('')}</div></div>
+  <p class="small muted" style="margin:0">Toca una tarjeta para ver su línea de tiempo. La barra se llena conforme se acerca a la meta de la etapa.</p>`;
 }
 function vAdmin(){
   const al = admAlerts();
@@ -1402,7 +1395,7 @@ document.addEventListener('click', e => {
   fn(t.dataset.arg);
   stampTimes();
   render();
-  document.querySelectorAll('.scr,.main').forEach(el => { const k = el.id || el.className; if (k in keep && !['role','open','cv','send','reset','sample','optab','restab','resid','reptab','take'].includes(t.dataset.act)) el.scrollTop = keep[k]; });
+  document.querySelectorAll('.scr,.main').forEach(el => { const k = el.id || el.className; if (k in keep && !['role','open','cv','send','reset','sample','optab','restab','resid','reptab','take','asel'].includes(t.dataset.act)) el.scrollTop = keep[k]; });
 });
 document.addEventListener('input', e => {
   const t = e.target;
