@@ -277,6 +277,14 @@ th{font-size:11.5px;color:var(--muted);font-weight:600}
 @media(max-width:560px){.lv{grid-template-columns:72px minmax(0,1fr);gap:10px;padding:10px}.lv .clock b{font-size:22px}.prog-l{display:none}}
 .legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--muted)}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.riders{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.rchip{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:99px;background:var(--paper);border:1px solid var(--line);font-size:12.5px}
+.rchip i{width:9px;height:9px;border-radius:50%;background:var(--ok)}
+.rchip.busy i{background:var(--warn)}.rchip.off{opacity:.55}.rchip.off i{background:#B8B0A4}
+.rate{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.rate button{padding:12px;border-radius:14px;border:1.5px solid var(--line);font-size:24px;background:var(--paper)}
+.rate button[aria-pressed=true]{border-color:var(--chile);background:var(--chile-soft)}
+.msg{padding:10px 12px;border-radius:12px;background:#EEF2FF;color:#22308A;font-size:13px}
 .alert{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:12px;background:var(--warn-soft);font-size:13px}
 .alert.red{background:var(--chile-soft)}
 tr.click{cursor:pointer}
@@ -362,6 +370,11 @@ const COLONIAS = [
 ];
 const RIDERS = [{id:'luis', name:'Luis', zona:'Norte'},{id:'carlos', name:'Carlos', zona:'Sur'},{id:'miguel', name:'Miguel', zona:'Norte'},{id:'tono', name:'Toño', zona:'Sur'},{id:'beto', name:'Beto', zona:'Norte'}];
 const ME_RIDER = 'luis';
+/* Último pedido del cliente frecuente (para "Repetir mi pedido") */
+const LAST = {fecha:'el viernes', lines:[{id:'pastor', qty:2}, {id:'refresco', qty:2}]};
+/* Calificaciones de ejemplo del día */
+const RATINGS = [[1028,1],[1029,1],[1030,1],[1031,1],[1032,1],[1033,0,'El caldo llegó tibio'],[1034,1,'Muy amable Beto'],[1035,1],[1036,1],[1037,0,'Faltó la salsa'],[1038,1],[1039,1,'Rapidísimo'],[1040,1]];
+const QUICK_MSGS = ['Tu pedido va unos 10 min tarde, ya casi sale', 'Tu repartidor ya va en camino', 'Estamos esperando tu transferencia'];
 const myRider = () => (S.order && S.order.rider) || ME_RIDER;
 const SEED_ACTIVE = {lupe:2, esquina:1, guero:3, lupita:1, puerto:0, tienda:1};
 /* Pedidos de ejemplo del día: hora, cliente, colonia, restaurantes, repartidor, pago, comida, envío,
@@ -408,18 +421,18 @@ const fresh = () => ({
   items: ITEMS.map(i => ({...i, photo:null})),
   rests: RESTS.map(r => ({...r, logo:null, cover:null, pausa:false, aviso:'', dias:[1,1,1,1,1,1,0], abre:'08:00', cierra:'18:00', tel:'', ...(HORARIOS[r.id] || {})})),
   menuDia:{primer:['Sopa de fideo','Arroz rojo','Crema de elote'], segundo:['Pollo en mole','Bistec a la mexicana','Chiles rellenos'], hora:'12:40'},
-  cli:{view:'home', cat:'todos', rid:null, sheet:null},
+  cli:{view:'home', cat:'todos', rid:null, sheet:null, editForm:false},
   cart:[],
   form:{nombre:'María López', tel:'55 1234 5678', colonia:'balboa', calle:'Av. Minotauro 24', refs:'Privada, casa con portón negro', privada:true, ubicacion:false, pago:'transferencia', cambio:''},
   order:null,
-  op:{tab:'aprobar', edit:null},
+  op:{tab:'aprobar', edit:null, auto:true, lastAuto:null},
   res:{rid:'lupe', tab:'pedidos', faltaPick:false, edit:null, prof:null},
   adm:{tab:'vivo', filtro:'todos', sel:null, corte:{}},
-  rep:{tab:'disponibles', checks:{}},
+  rep:{tab:'disponibles', checks:{}, on:true},
   toast:{},
 });
 let S = fresh();
-let nextId = 1048;
+let nextId = 1028 + SEED_RAW.length;
 
 /* ================= Utilidades ================= */
 const $ = s => document.querySelector(s);
@@ -489,7 +502,8 @@ function nextAction(){
   if (o.falta && !o.falta.decision) return {role:'cliente', text:`Falta “${o.falta.name}”. El cliente decide si lo cambia o lo quita.`};
   switch(o.status){
     case 'por_aprobar': return {role:'operador', text:'El operador revisa el envío y el anticipo sugeridos y los aprueba con un toque.'};
-    case 'por_aceptar': return {role:'cliente', text: o.anticipo ? 'El cliente ve el costo de envío, manda su anticipo y acepta.' : 'El cliente ve el costo de envío y acepta.'};
+    case 'por_aceptar': if (o.auto) return {role:'cliente', text:'Cliente frecuente: el pedido se aprobó solo con el envío sugerido. El cliente solo acepta.'};
+      return {role:'cliente', text: o.anticipo ? 'El cliente ve el costo de envío, manda su anticipo y acepta.' : 'El cliente ve el costo de envío y acepta.'};
     case 'buscando': return {role:'repartidor', text:'El pedido aparece a los repartidores. Luis lo toma porque va hacia su lado.'};
     case 'asignado':
       if (!allReady(o)) return {role:'restaurante', text:'Ya hay repartidor, así que el restaurante recibe el pedido, pone su tiempo y marca “listo”.'};
@@ -560,6 +574,7 @@ function cHome(){
     <div class="chips">${CATS.map(c => `<button class="chip" aria-pressed="${S.cli.cat === c.id}" data-act="cat" data-arg="${c.id}">${c.name}</button>`).join('')}</div>
   </div>
   <div class="pad stack">
+    ${!S.nuevo && S.cli.cat === 'todos' ? `<div class="card between" style="gap:10px"><div><b>🔁 Lo de siempre</b><div class="small muted">Tu pedido de ${LAST.fecha}: ${LAST.lines.map(l => `${l.qty} × ${item(l.id).name}`).join(', ')} · ${mx(sum(LAST.lines.map(l => item(l.id).price * l.qty)))}</div></div><button class="btn sm" data-act="repeat">Repetir</button></div>` : ''}
     ${S.cli.cat === 'todos' || S.cli.cat === 'corrida' ? `<div class="note blue"><b>Comida corrida de hoy</b> · ${esc(S.menuDia.segundo.join(', '))}. Actualizado ${S.menuDia.hora} por Fonda Doña Lupe.</div>` : ''}
     ${list.map(restCard).join('')}
   </div>${cartBar()}`;
@@ -616,6 +631,19 @@ function linesHtml(lines, removable){
     ${g[rid].map(l => `<div class="line"><div><div>${l.qty} × ${l.name}</div>${lineDesc(l).map(d => `<div class="small muted">${esc(d)}</div>`).join('')}</div><div class="row"><span class="num">${mx(lineTotal(l))}</span>${removable ? `<button class="small" style="color:var(--chile)" data-act="rm" data-arg="${l.key}" aria-label="Quitar">✕</button>` : ''}</div></div>`).join('')}
   </div>`).join('');
 }
+function envioAprox(){
+  const f = S.form, c = col(f.colonia);
+  if (c.fuera) return {txt:`Fuera de zona: te decimos si llegamos a ${c.name}`, n:null};
+  const sg = suggest({colonia:f.colonia, lines:S.cart, privada:f.privada, nuevo:S.nuevo});
+  return {txt:`a ${c.name}`, n:sg.envio};
+}
+function aproxLines(){
+  const e = envioAprox(), sub = subtotal(S.cart);
+  return `<div class="line"><span>Comida</span><b class="num">${mx(sub)}</b></div>
+    <div class="line"><span>Envío aprox. ${esc(e.txt)}</span>${e.n !== null ? `<b class="num">${mx(e.n)}</b>` : ''}</div>
+    ${e.n !== null ? `<hr><div class="line"><b>Total aprox.</b><span class="total num">${mx(sub + e.n)}</span></div>` : ''}
+    <p class="small muted" style="margin:0">El envío se confirma antes de preparar tu pedido y casi nunca cambia.</p>`;
+}
 function cCart(){
   if (!S.cart.length) return `<div class="bar"><button class="back" data-act="cv" data-arg="home">‹</button><h3>Tu pedido</h3></div><div class="pad"><div class="empty">Tu pedido está vacío.</div></div>`;
   return `
@@ -623,8 +651,7 @@ function cCart(){
   <div class="pad stack">
     ${linesHtml(S.cart, true)}
     <button class="ghost" data-act="cv" data-arg="home">+ Agregar de otro lugar</button>
-    <div class="line"><span>Comida</span><b class="num">${mx(subtotal(S.cart))}</b></div>
-    <div class="line muted"><span>Envío</span><span>Te lo confirmamos antes de que salga</span></div>
+    ${aproxLines()}
   </div>
   <div class="cartbar"><button class="btn block" data-act="cv" data-arg="checkout">Continuar</button></div>`;
 }
@@ -633,21 +660,21 @@ function cCheckout(){
   return `
   <div class="bar"><button class="back" data-act="cv" data-arg="cart" aria-label="Regresar">‹</button><h3>¿A dónde lo llevamos?</h3></div>
   <div class="pad stack">
+    ${!S.nuevo && !S.cli.editForm ? `<div class="card stack"><div class="between"><b>📍 Casa</b><button class="ghost" data-act="editform">Cambiar</button></div><div class="small">${esc(f.nombre)} · ${esc(f.tel)}<br>${esc(f.calle)}, ${esc(col(f.colonia).name)}${f.refs ? `<br><span class="muted">${esc(f.refs)}</span>` : ''}</div><span class="tag ok" style="justify-self:start">Datos guardados de tu último pedido</span></div>` : `
     <label class="field"><span>Nombre</span><input data-f="nombre" value="${esc(f.nombre)}"></label>
     <label class="field"><span>Teléfono</span><input data-f="tel" value="${esc(f.tel)}" inputmode="tel"></label>
     <label class="field"><span>Colonia</span><select data-f="colonia">${COLONIAS.map(c => `<option value="${c.id}" ${f.colonia === c.id ? 'selected' : ''}>${c.name}</option>`).join('')}</select></label>
     <label class="field"><span>Calle y número</span><input data-f="calle" value="${esc(f.calle)}"></label>
     <label class="field"><span>¿Cómo encontrarte? (opcional)</span><input data-f="refs" value="${esc(f.refs)}"></label>
     <label class="row small"><input type="checkbox" data-f="privada" ${f.privada ? 'checked' : ''}> Es privada o fraccionamiento con caseta</label>
-    <button class="btn line block" data-act="ubic">${f.ubicacion ? '✓ Ubicación compartida' : '📍 Compartir mi ubicación'}</button>
+    <button class="btn line block" data-act="ubic">${f.ubicacion ? '✓ Ubicación compartida' : '📍 Compartir mi ubicación'}</button>`}
     <div class="field"><span>¿Cómo pagas?</span><div class="seg">
       <button aria-pressed="${f.pago === 'efectivo'}" data-act="pago" data-arg="efectivo">💵 Efectivo</button>
       <button aria-pressed="${f.pago === 'transferencia'}" data-act="pago" data-arg="transferencia">🏦 Transferencia</button></div></div>
     ${f.pago === 'efectivo' ? `<label class="field"><span>¿Con cuánto pagas? (opcional)</span><input data-f="cambio" value="${esc(f.cambio)}" placeholder="Ej. $500" inputmode="numeric"></label>` : ''}
     <div class="note">Al enviar tu pedido <b>ya no se pueden agregar productos</b>. Si se te antoja algo más, haz otro pedido.</div>
-    <div class="line"><span>Comida</span><b class="num">${mx(subtotal(S.cart))}</b></div>
+    ${aproxLines()}
     <button class="btn block" data-act="send">Enviar pedido</button>
-    <p class="small muted" style="margin:0;text-align:center">Te confirmamos el costo de envío antes de prepararlo.</p>
   </div>`;
 }
 function cStatus(o){
@@ -676,11 +703,22 @@ function cStatus(o){
     const tl = [['Pedido confirmado', 'Ya no se pueden agregar productos'], ['Repartidor asignado', r ? `${r.name} va por tu pedido` : 'Buscando repartidor…'], ['Preparando', prepText(o)], ['En camino', r ? `${r.name} va a ${esc(c.name)}` : ''], ['Entregado', '¡Buen provecho!']];
     body = `${o.status === 'entregado' ? `<div class="card" style="text-align:center;background:var(--ok-soft);border-color:#BFE3D2"><div style="font-size:34px">🎉</div><h3 style="font-size:17px">¡Buen provecho, ${esc(o.nombre.split(' ')[0])}!</h3><p class="small muted" style="margin:4px 0 0">Gracias por pedir en La Calle del Hambre.</p></div>` : `<div class="map"><span class="pin"></span><span class="moto">🛵</span></div>`}
       <div class="card"><ol class="timeline">${tl.map((t, j) => `<li class="${j < k || o.status === 'entregado' ? 'done' : j === k ? 'now' : ''}"><span class="b"></span><div><div class="t">${t[0]}</div><div class="small muted">${t[1]}</div></div></li>`).join('')}</ol></div>
+      ${o.llego && o.status === 'en_camino' ? `<div class="msg" style="background:var(--ok-soft);color:#17734F">📍 <b>${r.name} ya está afuera</b> con tu pedido.</div>` : ''}
+      ${o.status === 'entregado' ? cRate(o) : ''}
       ${r && o.status !== 'entregado' ? `<div class="card between"><div><b>${r.name}</b><div class="small muted">Tu repartidor</div></div><button class="btn line sm">📞 Llamar</button></div>` : ''}`;
   }
   const summary = `<details class="card"><summary style="font-weight:600;cursor:pointer">Ver mi pedido</summary><div class="stack" style="margin-top:10px">${linesHtml(o.lines)}
     <div class="small muted">📍 ${esc(o.calle)}, ${esc(c.name)} · ${o.pago === 'efectivo' ? '💵 Efectivo' : '🏦 Transferencia'}</div></div></details>`;
-  return head + `<div class="pad stack">${body}${summary}${['entregado','rechazado','cancelado'].includes(o.status) ? '<button class="btn dark block" data-act="reset">Hacer otro pedido</button>' : ''}</div>`;
+  const msgs = (o.msgs || []).slice().reverse().map(m => `<div class="msg">📣 <b>La Calle del Hambre:</b> ${esc(m)}</div>`).join('');
+  return head + `<div class="pad stack">${msgs}${body}${summary}${['entregado','rechazado','cancelado'].includes(o.status) ? '<button class="btn dark block" data-act="reset">Hacer otro pedido</button>' : ''}</div>`;
+}
+function cRate(o){
+  const c = o.cal || {};
+  if (c.sent) return `<div class="card" style="text-align:center"><b>¡Gracias por tu opinión!</b><div class="small muted">${c.v === 1 ? 'Nos da gusto que te haya gustado.' : 'La revisamos para que no vuelva a pasar.'}</div></div>`;
+  return `<div class="card stack"><b>¿Cómo te fue?</b>
+    <div class="rate"><button aria-pressed="${c.v === 1}" data-act="rate" data-arg="1" aria-label="Bien">👍</button><button aria-pressed="${c.v === 0}" data-act="rate" data-arg="0" aria-label="Mal">👎</button></div>
+    ${c.v !== undefined ? `<label class="field"><span>${c.v === 1 ? '¿Algo que quieras decirnos? (opcional)' : '¿Qué pasó? (opcional)'}</span><input data-cal value="${esc(c.txt || '')}" placeholder="${c.v === 1 ? 'Ej. Todo muy rico' : 'Ej. Llegó frío'}"></label><button class="btn block" data-act="ratesend">Enviar</button>` : ''}
+  </div>`;
 }
 function prepText(o){
   return Object.entries(o.rests).map(([rid, r]) => `${rest(rid).name}: ${r.status === 'nuevo' ? 'recibido' : r.status === 'preparando' ? 'preparando' + (r.tiempo ? ` (${r.tiempo})` : '') : r.status === 'listo' ? 'listo' : 'recogido'}`).join(' · ');
@@ -713,14 +751,30 @@ function vOperador(){
         <div class="kpi"><b class="num">${done}</b><span>Entregados hoy</span></div>
         <div class="kpi"><b class="num">${mx(envios)}</b><span>Envíos de hoy</span></div>
       </div>
+      ${ridersStrip()}
       ${main}
     </section></div>`, 'operador');
 }
+function riderState(id){
+  const o = S.order;
+  if (o && o.rider === id && ['asignado','en_camino'].includes(o.status)) return {k:'busy', t:`#${o.id}`};
+  if (BUSY[id]) return {k:'busy', t:`#${BUSY[id].id}`};
+  if (id === ME_RIDER && !S.rep.on) return {k:'off', t:'No disponible'};
+  return {k:'free', t:'Libre'};
+}
+function ridersStrip(){
+  return `<div class="riders"><b class="small muted" style="margin-right:4px">Repartidores</b>${RIDERS.map(r => { const st = riderState(r.id); return `<span class="rchip ${st.k}" title="Zona ${r.zona}"><i></i><b>${r.name}</b><span class="muted">${r.zona} · ${st.t}</span></span>`; }).join('')}</div>`;
+}
+function autoCard(){
+  const la = S.op.lastAuto;
+  return `<div class="card stack" style="gap:6px"><div class="between" style="gap:12px"><div><b>Aprobar solos a clientes frecuentes</b><div class="small muted">Si el cliente es frecuente, está en zona y no lleva anticipo, sale con el envío sugerido sin que lo toques.</div></div><button class="switch" role="switch" aria-checked="${S.op.auto}" data-act="auto" aria-label="Aprobación automática"></button></div>
+    ${la ? `<div class="note blue">✓ Se aprobó solo el pedido #${la.id} de ${esc(la.nombre)} con envío de ${mx(la.envio)}.</div>` : ''}</div>`;
+}
 function opAprobar(){
   const o = S.order;
-  if (!o || o.status !== 'por_aprobar') return `<div class="empty">No hay pedidos por aprobar.<br><span class="small">Cuando un cliente envíe su pedido, aparece aquí con el envío y el anticipo ya sugeridos.</span></div>`;
+  if (!o || o.status !== 'por_aprobar') return autoCard() + `<div class="empty">No hay pedidos por aprobar.<br><span class="small">Aquí solo llegan los pedidos que necesitan tu criterio: clientes nuevos, anticipos o fuera de zona.</span></div>`;
   const c = col(o.colonia), sg = o.sug, e = S.op.edit;
-  return `<div class="cols">
+  return autoCard() + `<div class="cols">
     <div class="card stack">
       <div class="between"><h3 style="font-size:16px">Pedido #${o.id}</h3><span class="small muted">hace 1 min</span></div>
       <div class="row" style="flex-wrap:wrap;gap:6px"><b>${esc(o.nombre)}</b>${o.nuevo ? '<span class="tag warn">Cliente nuevo</span>' : '<span class="tag ok">Cliente frecuente</span>'}<span class="small muted">${esc(o.tel)}</span></div>
@@ -752,7 +806,8 @@ function opCurso(){
   const o = S.order;
   const live = o && ['buscando','asignado','en_camino'].includes(o.status) ? [[`#${o.id}`, o.nombre, col(o.colonia).name, o.rider ? rider(o.rider).name : '—', ({buscando:'Buscando repartidor', asignado: allReady(o) ? 'Listo para recoger' : 'En preparación', en_camino:'En camino'})[o.status], true]] : [];
   const seed = SEED.filter(x => ACTIVE_ST.includes(x.st)).map(x => [`#${x.id}`, x.cli, col(x.col).name, rider(x.rider).name, ST_LABEL[x.st]]);
-  return `<div class="card"><h3 style="font-size:15px;margin-bottom:6px">Pedidos en curso</h3><table><thead><tr><th>Pedido</th><th>Cliente</th><th>Colonia</th><th>Repartidor</th><th>Estado</th></tr></thead><tbody>
+  const quick = o && ['buscando','asignado','en_camino'].includes(o.status) ? `<div class="card stack"><b>Avisar a ${esc(o.nombre.split(' ')[0])} · pedido #${o.id}</b><div class="row" style="flex-wrap:wrap">${QUICK_MSGS.map((m, k) => `<button class="btn line sm" data-act="qmsg" data-arg="${k}">${esc(m)}</button>`).join('')}</div><span class="small muted">Le llega en su app al momento, sin WhatsApp.${(o.msgs || []).length ? ` Enviados: ${o.msgs.length}.` : ''}</span></div>` : '';
+  return quick + `<div class="card"><h3 style="font-size:15px;margin-bottom:6px">Pedidos en curso</h3><table><thead><tr><th>Pedido</th><th>Cliente</th><th>Colonia</th><th>Repartidor</th><th>Estado</th></tr></thead><tbody>
     ${live.concat(seed).map(r => `<tr${r[5] ? ' style="background:var(--warn-soft)"' : ''}><td><b>${r[0]}</b></td><td>${esc(r[1])}</td><td>${r[2]}</td><td>${r[3]}</td><td>${r[4]}</td></tr>`).join('')}
   </tbody></table><p class="small muted" style="margin:8px 0 0">Aquí solo miras. Cada quien avanza su parte en su app.</p></div>`;
 }
@@ -765,7 +820,7 @@ function opExceptions(){
 function opExcepciones(){
   const o = S.order, x = opExceptions();
   if (!x.length) return `<div class="empty">Sin excepciones. 👌<br><span class="small">Aquí aparece un pedido solo si se atora: nadie lo ha tomado o el cliente no responde.</span></div>`;
-  return x.map(k => k === 'nadie' ? `<div class="card stack"><div class="between"><b>#${o.id} · Aún sin repartidor</b><span class="tag warn">Esperando</span></div><p class="small muted" style="margin:0">Si en unos minutos nadie lo toma, asígnalo tú.</p><div class="row">${RIDERS.filter(r => !BUSY[r.id]).map(r => `<button class="btn line sm" data-act="assign" data-arg="${r.id}">Asignar a ${r.name} (${r.zona}, libre)</button>`).join('')}</div></div>`
+  return x.map(k => k === 'nadie' ? `<div class="card stack"><div class="between"><b>#${o.id} · Aún sin repartidor</b><span class="tag warn">Esperando</span></div><p class="small muted" style="margin:0">Si en unos minutos nadie lo toma, asígnalo tú.</p><div class="row">${RIDERS.filter(r => riderState(r.id).k === 'free').map(r => `<button class="btn line sm" data-act="assign" data-arg="${r.id}">Asignar a ${r.name} (${r.zona}, libre)</button>`).join('')}</div></div>`
     : `<div class="card stack"><div class="between"><b>#${o.id} · Falta “${esc(o.falta.name)}”</b><span class="tag red">Cliente sin responder</span></div><p class="small muted" style="margin:0">El cliente ya recibió el aviso en la app. Si no responde, el pedido sale sin ese producto.</p><div class="row"><button class="btn line sm">📞 Llamar a ${esc(o.nombre.split(' ')[0])}</button><button class="btn line sm" data-act="falta" data-arg="quitar|">Enviar sin el producto</button></div></div>`).join('');
 }
 function opTabulador(){
@@ -873,6 +928,7 @@ function admResumen(){
     <div class="stat"><span>Envío promedio</span><b class="num">${mx(Math.round(envios / Math.max(done.length, 1)))}</b><small>Por pedido entregado</small></div>
   </div>
   ${al.length ? `<div class="stack" style="gap:6px">${al.map(a => `<div class="alert red">⚠️ <div style="flex:1"><b>Atorado:</b> ${esc(a.text)} · ${esc(a.x.cli)}</div><button class="ghost" data-act="asel" data-arg="${a.x.id}">Ver</button></div>`).join('')}</div>` : '<div class="alert" style="background:var(--ok-soft)">✅ Ningún pedido atorado en este momento.</div>'}
+  ${admOpinion()}
   <div class="grid2">
     <div class="card"><h3 style="font-size:15px">Pedidos por hora</h3><p class="small muted" style="margin:2px 0 6px">La hora de la comida es el pico: ahí se necesitan más repartidores.</p>
       <svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Pedidos por hora: ${hours.map((h, k) => `${h}:00 ${counts[k]}`).join(', ')}">${bars}</svg></div>
@@ -883,6 +939,13 @@ function admResumen(){
   <div class="card"><h3 style="font-size:15px;margin-bottom:6px">Por colonia</h3><table><thead><tr><th>Colonia</th><th>Zona</th><th>Pedidos</th><th>Envío promedio</th></tr></thead><tbody>
     ${byCol.map(r => `<tr><td>${r[0].name}</td><td>${r[0].zona}</td><td class="num">${r[1]}</td><td class="num">${r[2] ? mx(Math.round(r[2])) : '—'}</td></tr>`).join('')}
   </tbody></table><p class="small muted" style="margin:8px 0 0">Sirve para afinar el tabulador: qué colonias piden más y cuánto se cobra en cada una.</p></div>`;
+}
+function admOpinion(){
+  const all = RATINGS.map(r => ({id:r[0], v:r[1], txt:r[2] || ''}));
+  if (S.order && S.order.cal && S.order.cal.sent) all.push({id:S.order.id, v:S.order.cal.v, txt:S.order.cal.txt || '', live:true});
+  const up = all.filter(r => r.v === 1).length, com = all.filter(r => r.txt).reverse();
+  return `<div class="card stack"><div class="between"><h3 style="font-size:15px">Lo que dicen los clientes</h3><span><b class="num" style="font:800 20px var(--display)">👍 ${Math.round(up / all.length * 100)}%</b> <span class="small muted">${up} de ${all.length} calificaciones</span></span></div>
+    <div class="stack" style="gap:6px">${com.slice(0, 4).map(r => `<div class="row small" style="gap:8px"><span>${r.v ? '👍' : '👎'}</span><span style="flex:1">“${esc(r.txt)}”</span><button class="ghost" data-act="asel" data-arg="${r.id}">#${r.id}${r.live ? ' · En vivo' : ''}</button></div>`).join('')}</div></div>`;
 }
 function admPedidos(){
   const f = S.adm.filtro, rows = dayRows().slice().reverse().filter(x =>
@@ -946,7 +1009,7 @@ function admRepartidores(){
   });
   const totalCash = sum(data.filter(d => !S.adm.corte[d.rd.id]).map(d => d.cash));
   return `<div class="card" style="overflow-x:auto"><h3 style="font-size:15px;margin-bottom:6px">Repartidores hoy</h3><table><thead><tr><th>Repartidor</th><th>Ahora</th><th>Entregados</th><th>Entrega promedio</th><th>Envíos generados</th><th>Efectivo cobrado</th><th>Corte</th></tr></thead><tbody>
-    ${data.map(d => `<tr><td><b>${d.rd.name}</b><div class="small muted">Zona ${d.rd.zona}</div></td><td>${d.cur ? `<span class="tag warn">#${d.cur.id} · ${ST_LABEL[d.cur.st]}</span>` : '<span class="tag ok">Disponible</span>'}</td><td class="num">${d.done}</td><td class="num">${d.done ? `${f1(d.ent)} min${d.ent > META[5] ? ' ⚠️' : ''}` : '—'}</td><td class="num">${mx(d.envios)}</td><td class="num"><b>${mx(d.cash)}</b>${d.tr ? `<div class="small muted">+ ${d.tr} por transferencia</div>` : ''}</td><td>${d.cash ? (S.adm.corte[d.rd.id] ? '<span class="tag ok">✓ Entregado en caja</span>' : `<button class="ghost" data-act="corte" data-arg="${d.rd.id}">Registrar corte</button>`) : '—'}</td></tr>`).join('')}
+    ${data.map(d => `<tr><td><b>${d.rd.name}</b><div class="small muted">Zona ${d.rd.zona}</div></td><td>${d.cur ? `<span class="tag warn">#${d.cur.id} · ${ST_LABEL[d.cur.st]}</span>` : riderState(d.rd.id).k === 'off' ? '<span class="tag">No disponible</span>' : '<span class="tag ok">Disponible</span>'}</td><td class="num">${d.done}</td><td class="num">${d.done ? `${f1(d.ent)} min${d.ent > META[5] ? ' ⚠️' : ''}` : '—'}</td><td class="num">${mx(d.envios)}</td><td class="num"><b>${mx(d.cash)}</b>${d.tr ? `<div class="small muted">+ ${d.tr} por transferencia</div>` : ''}</td><td>${d.cash ? (S.adm.corte[d.rd.id] ? '<span class="tag ok">✓ Entregado en caja</span>' : `<button class="ghost" data-act="corte" data-arg="${d.rd.id}">Registrar corte</button>`) : '—'}</td></tr>`).join('')}
   </tbody></table></div>
   <div class="dash" style="grid-template-columns:repeat(2,minmax(0,1fr))">
     <div class="stat hero"><span>Efectivo por recibir de repartidores</span><b class="num">${mx(totalCash)}</b><small>Se va a cero conforme registras cada corte</small></div>
@@ -1132,12 +1195,24 @@ function vRepartidor(){
   const mine = o && o.rider === me.id && ['asignado','en_camino','entregado'].includes(o.status);
   const tab = S.rep.tab;
   const inner = `
-  <div class="bar"><div style="flex:1"><h3>Hola, ${me.name}</h3><div class="small muted">Zona ${me.zona} · <span class="open" style="font-size:11.5px">Disponible</span></div></div></div>
-  <div class="pad" style="padding-bottom:4px"><div class="seg"><button aria-pressed="${tab === 'disponibles'}" data-act="reptab" data-arg="disponibles">Disponibles${o && o.status === 'buscando' ? ' · 1' : ''}</button><button aria-pressed="${tab === 'mio'}" data-act="reptab" data-arg="mio">Mi pedido${mine && o.status !== 'entregado' ? ' · 1' : ''}</button></div></div>
-  <div class="pad stack">${tab === 'disponibles' ? repDisponibles(o, mine) : repMio(o, mine)}</div>`;
+  <div class="bar"><div style="flex:1"><h3>Hola, ${me.name}</h3><div class="small muted">Zona ${me.zona} · ${S.rep.on ? '<span class="open" style="font-size:11.5px">Disponible</span>' : '<span class="closed-tag" style="font-size:11.5px">No disponible</span>'}</div></div><button class="switch" role="switch" aria-checked="${S.rep.on}" data-act="repon" aria-label="Disponible"></button></div>
+  <div class="pad" style="padding-bottom:4px"><div class="seg" style="grid-template-columns:repeat(3,minmax(0,1fr))"><button aria-pressed="${tab === 'disponibles'}" data-act="reptab" data-arg="disponibles">Disponibles${o && o.status === 'buscando' && S.rep.on ? ' · 1' : ''}</button><button aria-pressed="${tab === 'mio'}" data-act="reptab" data-arg="mio">Mi pedido${mine && o.status !== 'entregado' ? ' · 1' : ''}</button><button aria-pressed="${tab === 'dia'}" data-act="reptab" data-arg="dia">Mi día</button></div></div>
+  <div class="pad stack">${tab === 'disponibles' ? repDisponibles(o, mine) : tab === 'dia' ? repDia(o) : repMio(o, mine)}</div>`;
   return phone(inner, 'repartidor');
 }
+function repDia(o){
+  const mineDone = SEED.filter(x => x.rider === ME_RIDER && x.st === 'entregado').map(x => ({id:x.id, col:x.col, hora:x.hora, envio:x.envio, cash:x.pago === 'efectivo' ? x.comida + x.envio : 0}));
+  if (o && o.rider === ME_RIDER && o.status === 'entregado') mineDone.push({id:o.id, col:o.colonia, hora:'ahora', envio:o.envio, cash:o.pago === 'efectivo' ? orderTotal(o) - (o.anticipo || 0) : 0});
+  const cash = S.adm.corte[ME_RIDER] ? 0 : sum(mineDone.map(x => x.cash));
+  return `<div class="dash" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+      <div class="stat"><span>Entregas hoy</span><b class="num">${mineDone.length}</b></div>
+      <div class="stat"><span>Envíos de tus entregas</span><b class="num">${mx(sum(mineDone.map(x => x.envio)))}</b></div>
+    </div>
+    <div class="stat hero"><span>Efectivo que traes para el corte</span><b class="num">${mx(cash)}</b><small>${S.adm.corte[ME_RIDER] ? 'Corte entregado ✓' : 'Entrégalo en caja al terminar tu turno'}</small></div>
+    <div class="card"><b class="small muted">Tus entregas</b>${mineDone.slice().reverse().map(x => `<div class="line" style="border-bottom:1px solid var(--line);padding:7px 0"><span>#${x.id} · ${col(x.col).name} <span class="muted small">${x.hora}</span></span><span class="num small">${x.cash ? '💵 ' + mx(x.cash) : '🏦'}</span></div>`).join('')}</div>`;
+}
 function repDisponibles(o, mine){
+  if (!S.rep.on) return `<div class="empty">Estás como <b>No disponible</b>.<br><span class="small">No te llegan pedidos. Prende el interruptor de arriba cuando quieras trabajar.</span></div>`;
   const cards = [];
   if (o && o.status === 'buscando'){
     const c = col(o.colonia), mySide = c.zona === rider(myRider()).zona;
@@ -1172,6 +1247,7 @@ function repMio(o, mine){
       <div class="map" style="height:110px"><span class="pin"></span><span class="moto">🛵</span></div>
       <div class="row"><button class="btn line sm">📞 Llamar</button><button class="btn line sm">🗺 Abrir mapa</button></div>
       <div class="note ${o.pago === 'efectivo' ? '' : 'blue'}">${o.pago === 'efectivo' ? `<b>Cobra ${mx(toCollect)} en efectivo</b>${o.cambio ? ` · trae ${esc(o.cambio)}` : ''}` : `<b>Pago por transferencia</b>${o.anticipo ? ` · anticipo de ${mx(o.anticipo)} recibido` : ''}. Confirma que llegue el resto: ${mx(toCollect)}.`}</div>
+      ${o.status === 'en_camino' ? `<button class="btn line block" data-act="llegue" ${o.llego ? 'disabled' : ''}>${o.llego ? '✓ Avisamos al cliente que llegaste' : '📍 Ya llegué'}</button>` : ''}
       <button class="btn block" data-act="deliver" ${o.status === 'en_camino' ? '' : 'disabled'}>Entregado y cobrado</button>
       ${o.status !== 'en_camino' ? '<p class="small muted" style="margin:0;text-align:center">Se activa cuando recojas todo.</p>' : ''}
     </div>`;
@@ -1215,6 +1291,12 @@ const A = {
     S.order = o; S.cart = [];
     S.op.tab = 'aprobar'; S.op.edit = {envio:o.sug.envio, ant:o.sug.anticipo > 0, anticipo:o.sug.anticipo || Math.round(subtotal(o.lines) * .5 / 10) * 10};
     S.res.rid = Object.keys(o.rests)[0];
+    S.op.lastAuto = null;
+    if (S.op.auto && !o.nuevo && !col(o.colonia).fuera && !o.sug.anticipo){
+      o.envio = o.sug.envio; o.anticipo = 0; o.status = 'por_aceptar'; o.auto = true; S.op.lastAuto = {id:o.id, nombre:o.nombre, envio:o.envio};
+      toast('cliente', `Pedido enviado. Envío confirmado: ${mx(o.envio)}.`);
+      return;
+    }
     toast('cliente', 'Pedido enviado. Espera la confirmación con el costo de envío.');
   },
   optab: v => { S.op.tab = v; },
@@ -1227,7 +1309,15 @@ const A = {
   accept: () => { S.order.status = 'buscando'; toast('cliente', '¡Listo! Ya buscamos a tu repartidor.'); },
   cancel: () => { S.order.status = 'cancelado'; },
   reptab: v => { S.rep.tab = v; },
-  take: () => { S.order.rider = ME_RIDER; S.order.status = 'asignado'; S.rep.tab = 'mio'; toast('repartidor', 'Es tuyo. Ya avisamos a los restaurantes.'); },
+  repon: () => { S.rep.on = !S.rep.on; toast('repartidor', S.rep.on ? 'Ya estás disponible. Te llegan pedidos.' : 'Listo, no te llegan pedidos nuevos.'); },
+  llegue: () => { S.order.llego = true; toast('repartidor', 'Avisamos al cliente que estás afuera.'); },
+  auto: () => { S.op.auto = !S.op.auto; },
+  qmsg: v => { const o = S.order; (o.msgs ||= []).push(QUICK_MSGS[Number(v)]); toast('operador', 'Aviso enviado al cliente.'); },
+  repeat: () => { S.cart = []; LAST.lines.forEach(l => { const i = item(l.id); addLine({id:i.id, rid:i.rid, name:i.name, price:i.price, qty:l.qty}); }); S.cli.view = 'cart'; toast('cliente', 'Listo, agregamos lo de siempre.'); },
+  editform: () => { S.cli.editForm = true; },
+  rate: v => { const o = S.order; o.cal = {...(o.cal || {}), v:Number(v)}; },
+  ratesend: () => { S.order.cal.sent = true; toast('cliente', '¡Gracias!'); },
+  take: () => { if (!S.rep.on) return; S.order.rider = ME_RIDER; S.order.status = 'asignado'; S.rep.tab = 'mio'; toast('repartidor', 'Es tuyo. Ya avisamos a los restaurantes.'); },
   assign: v => { S.order.rider = v; S.order.status = 'asignado'; toast('operador', `Asignado a ${rider(v).name}.`); },
   restab: v => { S.res.tab = v; S.res.prof = null; S.res.edit = null; },
   resid: v => { S.res.rid = v; S.res.faltaPick = false; S.res.prof = null; S.res.edit = null; },
@@ -1323,6 +1413,7 @@ document.addEventListener('input', e => {
     set('desc-count', `${(d.desc || '').length}/160`); set('pv-name', d.name || 'Nombre del producto'); set('pv-desc', d.desc || 'Descripción del producto'); set('pv-price', mx(d.price));
     const g = document.getElementById('pgen-btn'); if (g) g.disabled = !d.name.trim(); const h = document.getElementById('pgen-hint'); if (h) h.hidden = !!d.name.trim(); }
   if ('pdai' in t.dataset && S.res.edit) S.res.edit.det = t.value;
+  if ('cal' in t.dataset && S.order && S.order.cal) S.order.cal.txt = t.value;
   if (t.dataset.pf && S.res.prof){ S.res.prof[t.dataset.pf] = t.value; profLive(); }
 });
 function profLive(){
