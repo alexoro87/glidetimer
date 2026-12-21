@@ -267,6 +267,20 @@ th{font-size:11.5px;color:var(--muted);font-weight:600}
 .kc.amber{border-color:#F3C77A;background:#FFFBF2}.kc.amber .min,.kc.amber .st{color:#8A5200}.kc.amber .bar2 i{background:var(--warn)}
 .kc.red{border-color:var(--chile);background:#FFF5F3}.kc.red .min,.kc.red .st{color:var(--chile-ink)}.kc.red .bar2 i{background:var(--chile)}
 .kc[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:1px}
+.dec{flex:none;border-radius:18px;padding:14px;display:grid;gap:12px;border:2px solid var(--c);background:var(--paper)}
+.dec.red{--c:var(--chile)}.dec.amber{--c:var(--warn)}.dec.green{--c:var(--ok)}
+.verdict{display:flex;gap:12px;align-items:center;border-radius:14px;padding:12px 14px}
+.verdict .big{font-size:30px;line-height:1}
+.verdict h3{font-size:18px}
+.dec.red .verdict{background:var(--chile-soft);color:var(--chile-ink)}
+.dec.amber .verdict{background:var(--warn-soft);color:#6B4300}
+.dec.green .verdict{background:var(--ok-soft);color:#14593D}
+.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+@media(max-width:700px){.facts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.fact{background:var(--soft);border-radius:12px;padding:9px 11px;display:grid;gap:1px}
+.fact span{font-size:11.5px;color:var(--muted)}
+.fact b{font:800 18px/1.2 var(--display)}
+.fact b.bad{color:var(--chile-ink)}
 .legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--muted)}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
 .alert{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:12px;background:var(--warn-soft);font-size:13px}
@@ -857,6 +871,40 @@ function todoFor(x, k){
   const rd = x.rider ? rider(x.rider).name : null;
   return ['Apruébalo en el panel del operador', `Llama a ${x.cli.split(' ')[0]} para que confirme`, 'Asígnale un repartidor libre', `Pregunta a ${rest(x.rests[0]).name} cuánto le falta`, `Avisa a ${rd} que ya está listo`, `Llama a ${rd} para ver cómo va`][k];
 }
+const clock = m => { m = Math.round(m); return `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`; };
+function decActions(x, k){
+  const rd = x.rider ? rider(x.rider).name : '', cli = x.cli.split(' ')[0], r0 = rest(x.rests[0]).name;
+  return [[['🧾 Ir a aprobarlo', 'Abriendo el panel del operador…']],
+    [[`📞 Llamar a ${cli}`, `Llamando a ${cli}…`]],
+    [['🛵 Asignar a Luis (libre)', `Pedido #${x.id} asignado a Luis.`], [`📣 Avisar a ${cli} que va tarde`, 'Aviso enviado al cliente.']],
+    [[`📞 Llamar a ${r0}`, `Llamando a ${r0}…`], [`📣 Avisar a ${cli} que va tarde`, 'Aviso enviado al cliente.']],
+    [[`📞 Llamar a ${rd}`, `Llamando a ${rd}…`]],
+    [[`📞 Llamar a ${rd}`, `Llamando a ${rd}…`], [`📣 Avisar a ${cli} que va tarde`, 'Aviso enviado al cliente.']]][k];
+}
+function decisionCard(x, h){
+  const typ = STAGES.map((_, j) => avg(SEED.filter(z => z.st === 'entregado').map(z => z.d[j])));
+  const k = h.k, left = Math.max(typ[k] - h.el, 3) + sum(typ.slice(k + 1));
+  const now = x.live ? (() => { const d = new Date(); return d.getHours() * 60 + d.getMinutes(); })() : NOW;
+  const eta = now + left, late = h.tot + left > META_TOTAL;
+  const v = h.lvl === 'red'
+    ? ['🔴', 'Sí, actúa ahora', `${todoFor(x, k)}. Va ${Math.max(1, Math.round(h.el - META[k]))} min arriba de la meta de “${KB_COLS[k].toLowerCase()}”.`]
+    : h.lvl === 'amber'
+    ? ['🟡', 'Todavía no. Vigílalo', `Si en ${Math.max(1, Math.round(META[k] - h.el))} min sigue en “${KB_COLS[k].toLowerCase()}”: ${todoFor(x, k).charAt(0).toLowerCase() + todoFor(x, k).slice(1)}.`]
+    : ['🟢', 'No hagas nada', 'Va a tiempo. La app te avisa si se atora.'];
+  return `<div class="dec ${h.lvl}" id="kb-detail">
+    <div class="between"><div><b style="font:700 16px var(--display)">Pedido #${x.id} · ${esc(x.cli)}</b><div class="small muted">${STAGE_IC[k]} ${KB_COLS[k]} · ${col(x.col).name} · ${x.rests.map(id => rest(id).name).join(', ')}${x.rider ? ' · 🛵 ' + rider(x.rider).name : ''}</div></div><button class="back" data-act="asel" data-arg="${x.id}" aria-label="Cerrar">✕</button></div>
+    <div class="verdict"><span class="big">${v[0]}</span><div><h3>${v[1]}</h3><div style="font-size:13.5px">${esc(v[2])}</div></div></div>
+    <div class="facts">
+      <div class="fact"><span>En esta etapa</span><b class="num ${h.el > META[k] ? 'bad' : ''}">${mins(h.el)} de ${META[k]} min</b></div>
+      <div class="fact"><span>Tiempo total</span><b class="num ${h.tot > META_TOTAL ? 'bad' : ''}">${mins(h.tot)} de ${META_TOTAL} min</b></div>
+      <div class="fact"><span>Llega aprox.</span><b class="num ${late ? 'bad' : ''}">${clock(eta)}</b></div>
+      <div class="fact"><span>Cobro</span><b class="num">${mx(x.comida + (x.envio || 0))}</b><span>${x.pago === 'efectivo' ? '💵 Efectivo' : '🏦 Transferencia'}</span></div>
+    </div>
+    <div class="row" style="flex-wrap:wrap">${h.lvl === 'green' ? '<span class="small muted" style="width:100%">Solo si lo necesitas:</span>' : ''}${decActions(x, k).map((a, j) => `<button class="btn ${h.lvl !== 'green' && j === 0 ? 'dark' : 'line'} sm" data-act="dec" data-arg="${esc(a[1])}">${a[0]}</button>`).join('')}</div>
+    ${x.inc ? `<div class="note">📝 ${esc(x.inc)}</div>` : ''}
+    <details><summary class="small" style="cursor:pointer;font-weight:600">Ver tiempos por etapa</summary><div style="margin-top:10px">${admDetalle(x, true)}</div></details>
+  </div>`;
+}
 function admVivo(){
   const act = dayRows().filter(x => !['entregado', 'cancelado', 'rechazado'].includes(x.st)).map(x => ({x, h:health(x)}));
   const red = act.filter(a => a.h.lvl === 'red').sort((a, b) => (b.h.el - META[b.h.k]) - (a.h.el - META[a.h.k]));
@@ -879,10 +927,9 @@ function admVivo(){
   };
   return `<div class="between" style="flex-wrap:wrap;gap:6px"><h3 style="font-size:17px">Pedidos en vivo</h3><span class="small muted">${act.length} en curso · ${done} entregados hoy · 12:52</span></div>
   ${calm}
-  ${sel ? admDetalle(sel.x) : ''}
   <div class="between" style="flex-wrap:wrap;gap:6px"><b class="small">Cada columna es una etapa · el número grande son los minutos que lleva ahí</b><div class="legend"><span><i style="background:var(--ok)"></i>A tiempo</span><span><i style="background:var(--warn)"></i>Por vencer</span><span><i style="background:var(--chile)"></i>Retrasado</span></div></div>
-  <div class="kb-wrap"><div class="kb">${KB_COLS.map((t, k) => { const here = act.filter(a => a.h.k === k).sort((a, b) => b.h.el - a.h.el); return `<section class="kcol"><header><div class="t"><span>${STAGE_IC[k]} ${t}</span><span class="c num">${here.length}</span></div><small>Meta ${META[k]} min</small></header>${here.length ? here.map(card).join('') : '<div class="none">Vacío</div>'}</section>`; }).join('')}</div></div>
-  <p class="small muted" style="margin:0">Toca una tarjeta para ver su línea de tiempo. La barra se llena conforme se acerca a la meta de la etapa.</p>`;
+  <div><div class="kb-wrap"><div class="kb">${KB_COLS.map((t, k) => { const here = act.filter(a => a.h.k === k).sort((a, b) => b.h.el - a.h.el); return `<section class="kcol"><header><div class="t"><span>${STAGE_IC[k]} ${t}</span><span class="c num">${here.length}</span></div><small>Meta ${META[k]} min</small></header>${here.length ? here.map(card).join('') : '<div class="none">Vacío</div>'}</section>`; }).join('')}</div></div></div>
+  ${sel ? decisionCard(sel.x, sel.h) : '<div class="empty" style="padding:16px">👆 Toca una tarjeta y aquí te decimos si tienes que hacer algo o no.</div>'}`;
 }
 function vAdmin(){
   const al = admAlerts();
@@ -956,7 +1003,7 @@ function admPedidos(){
     ${rows.map(x => `<tr class="click ${S.adm.sel === x.id ? 'sel' : ''}" data-act="asel" data-arg="${x.id}"><td><b>#${x.id}</b>${x.live ? ' <span class="tag red">En vivo</span>' : ''}</td><td>${x.hora}</td><td>${esc(x.cli)}${x.inc ? ' <span title="' + esc(x.inc) + '">📝</span>' : ''}</td><td>${col(x.col).name}</td><td>${x.rests.map(id => rest(id).emoji).join(' ')}</td><td>${x.rider ? rider(x.rider).name : '—'}</td><td>${ST_LABEL[x.st]}</td><td class="num">${timeCell(x)}</td></tr>`).join('')}
   </tbody></table></div>`;
 }
-function admDetalle(x){
+function admDetalle(x, bare){
   const scale = Math.max(META_TOTAL, sum(x.d), 1);
   let t = x.h;
   const rowsHtml = STAGES.map((s, k) => {
@@ -967,8 +1014,8 @@ function admDetalle(x){
     return `<div class="grow muted"><span>${s}</span><div class="track"></div><span>—</span></div>`;
   }).join('');
   const total = sum(x.d);
-  return `<div class="card stack">
-    <div class="between"><h3 style="font-size:16px">Pedido #${x.id} · ${esc(x.cli)}</h3><button class="back" data-act="asel" data-arg="${x.id}" aria-label="Cerrar">✕</button></div>
+  return `<div class="${bare ? 'stack' : 'card stack'}">
+    ${bare ? '' : `<div class="between"><h3 style="font-size:16px">Pedido #${x.id} · ${esc(x.cli)}</h3><button class="back" data-act="asel" data-arg="${x.id}" aria-label="Cerrar">✕</button></div>`}
     <div class="row small" style="flex-wrap:wrap;gap:6px"><span class="tag dark">${ST_LABEL[x.st]}</span><span>${col(x.col).name}</span>·<span>${x.rests.map(id => rest(id).name).join(', ')}</span>·<span>${x.rider ? 'Repartidor: ' + rider(x.rider).name : 'Sin repartidor'}</span>·<span>Comida ${mx(x.comida)}${x.envio ? ' + envío ' + mx(x.envio) : ''} · ${x.pago}</span></div>
     ${x.inc ? `<div class="note">📝 ${esc(x.inc)}</div>` : ''}
     <div class="gantt">${rowsHtml}</div>
@@ -1338,6 +1385,7 @@ const A = {
   pick: v => { S.order.rests[v].status = 'recogido'; if (allPicked(S.order)) { S.order.status = 'en_camino'; toast('repartidor', 'Todo recogido. ¡A entregar!'); } },
   deliver: () => { S.order.status = 'entregado'; toast('repartidor', 'Entregado y cobrado.'); },
   admtab: v => { S.adm.tab = v; },
+  dec: v => { toast('admin', v); },
   afiltro: v => { S.adm.filtro = v; },
   asel: v => { const id = Number(v); if (S.adm.tab !== 'vivo') S.adm.tab = 'pedidos'; S.adm.sel = S.adm.sel === id ? null : id; },
   corte: v => { S.adm.corte[v] = true; toast('admin', `Corte de ${rider(v).name} registrado.`); },
@@ -1395,7 +1443,8 @@ document.addEventListener('click', e => {
   fn(t.dataset.arg);
   stampTimes();
   render();
-  document.querySelectorAll('.scr,.main').forEach(el => { const k = el.id || el.className; if (k in keep && !['role','open','cv','send','reset','sample','optab','restab','resid','reptab','take','asel'].includes(t.dataset.act)) el.scrollTop = keep[k]; });
+  document.querySelectorAll('.scr,.main').forEach(el => { const k = el.id || el.className; if (k in keep && !['role','open','cv','send','reset','sample','optab','restab','resid','reptab','take'].includes(t.dataset.act) && !(t.dataset.act === 'asel' && S.adm.tab === 'pedidos')) el.scrollTop = keep[k]; });
+  if (t.dataset.act === 'asel'){ const d = document.getElementById('kb-detail'); if (d) d.scrollIntoView({block:'nearest', behavior:'smooth'}); }
 });
 document.addEventListener('input', e => {
   const t = e.target;
