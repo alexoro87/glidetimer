@@ -283,6 +283,22 @@ th{font-size:11.5px;color:var(--muted);font-weight:600}
 .fact b.bad{color:var(--chile-ink)}
 .legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--muted)}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.riders{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.rchip{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:99px;background:var(--paper);border:1px solid var(--line);font-size:12.5px}
+.rchip i{width:9px;height:9px;border-radius:50%;background:var(--ok)}
+.rchip.busy i{background:var(--warn)}.rchip.off{opacity:.55}.rchip.off i{background:#B8B0A4}
+.rate{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.rate button{padding:12px;border-radius:14px;border:1.5px solid var(--line);font-size:24px;background:var(--paper)}
+.rate button[aria-pressed=true]{border-color:var(--chile);background:var(--chile-soft)}
+.msg{padding:10px 12px;border-radius:12px;background:#EEF2FF;color:#22308A;font-size:13px}
+.avatar{width:38px;height:38px;border-radius:50%;background:var(--soft);border:1px solid var(--line);display:grid;place-items:center;font-size:18px;overflow:hidden;flex:none}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.avatar.lg{width:76px;height:76px;font-size:34px}
+.setrow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.setrow:last-child{border-bottom:0}
+.setrow div{display:grid;gap:1px}.setrow small{color:var(--muted);font-size:12px}
+.doc{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px}
+.doc:last-child{border-bottom:0}
 .alert{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:12px;background:var(--warn-soft);font-size:13px}
 .alert.red{background:var(--chile-soft)}
 tr.click{cursor:pointer}
@@ -428,6 +444,11 @@ const fresh = () => ({
   adm:{tab:'vivo', sel:null, corte:{}},
   rep:{tab:'disponibles', checks:{}, on:true},
   toast:{},
+  pp:{
+    cli:{notif:true, promo:false, dirs:[{n:'Casa', t:'Av. Minotauro 24, Balboa'}, {n:'Oficina', t:'Calle Neptuno 8, Atlanta'}]},
+    rep:{foto:null, tel:'55 9876 5432', zona:'Norte', veh:'Moto', placas:'ABC-12-34', emerg:'Rosa (mamá) · 55 1212 3434'},
+    op:{nombre:'Ana Ruiz', tel:'55 4545 6767', turno:'Mañana · 9:00 a 15:00', sonido:true, atorado:true, resumen:true},
+  },
 });
 let S = fresh();
 let nextId = 1028 + SEED_RAW.length;
@@ -554,8 +575,32 @@ function vCliente(){
   const o = S.order;
   let inner;
   if (o) inner = cStatus(o);
-  else inner = ({home:cHome, rest:cRest, cart:cCart, checkout:cCheckout})[S.cli.view]();
+  else inner = ({home:cHome, rest:cRest, cart:cCart, checkout:cCheckout, perfil:cPerfil})[S.cli.view]();
   return phone(inner + (S.cli.sheet ? cSheet() : '') + (o && o.falta && !o.falta.decision ? cFalta(o) : ''), 'cliente');
+}
+function cPerfil(){
+  const f = S.form, c = S.pp.cli;
+  const hist = [['12 dic', 'Taquería El Güero, Tiendita La Calle', 200], ['5 dic', 'Fonda Doña Lupe', 190], ['28 nov', 'Desayunos La Esquina', 170]];
+  return `<div class="bar"><button class="back" data-act="cv" data-arg="home" aria-label="Regresar">‹</button><h3>Mi cuenta</h3></div>
+  <div class="pad stack">
+    <div class="row" style="gap:12px"><div class="avatar lg">👤</div><div><b style="font:700 17px var(--display)">${esc(f.nombre)}</b><div class="small muted">${S.nuevo ? 'Cliente nuevo' : 'Cliente frecuente · 14 pedidos'}</div></div></div>
+    <div class="card stack"><b>Mis datos</b>
+      <label class="field"><span>Nombre</span><input data-f="nombre" value="${esc(f.nombre)}"></label>
+      <label class="field"><span>Teléfono</span><input data-f="tel" value="${esc(f.tel)}" inputmode="tel"></label>
+    </div>
+    <div class="card"><div class="between"><b>Mis direcciones</b><button class="ghost" data-act="ppmsg" data-arg="cliente|Agregar dirección: en la app se abre el mapa.">+ Agregar</button></div>
+      ${c.dirs.map(d => `<div class="setrow"><div><b>📍 ${esc(d.n)}</b><small>${esc(d.t)}</small></div><button class="ghost" data-act="ppmsg" data-arg="cliente|Editar ${esc(d.n)}: en la app se abre el mapa.">Editar</button></div>`).join('')}
+    </div>
+    <div class="card"><b>Cómo pago normalmente</b><div class="seg" style="margin-top:8px"><button aria-pressed="${f.pago === 'efectivo'}" data-act="pago" data-arg="efectivo">💵 Efectivo</button><button aria-pressed="${f.pago === 'transferencia'}" data-act="pago" data-arg="transferencia">🏦 Transferencia</button></div></div>
+    <div class="card"><b>Avisos</b>
+      <div class="setrow"><div><span>En qué va mi pedido</span><small>Confirmación, repartidor, en camino</small></div><button class="switch" role="switch" aria-checked="${c.notif}" data-act="pptog" data-arg="cli.notif" aria-label="Avisos del pedido"></button></div>
+      <div class="setrow"><div><span>Promociones de La Calle del Hambre</span><small>Máximo una por semana</small></div><button class="switch" role="switch" aria-checked="${c.promo}" data-act="pptog" data-arg="cli.promo" aria-label="Promociones"></button></div>
+    </div>
+    <div class="card"><b>Mis pedidos</b>
+      ${hist.map(h => `<div class="setrow"><div><span>${esc(h[1])}</span><small>${h[0]} · ${mx(h[2])} · Entregado</small></div><button class="ghost" data-act="repeat">Repetir</button></div>`).join('')}
+    </div>
+    <p class="small muted" style="margin:0;text-align:center">Sin contraseñas: entras con tu número de teléfono.</p>
+  </div>`;
 }
 function cartBar(){
   if (!S.cart.length) return '';
@@ -566,7 +611,7 @@ function cHome(){
   const list = S.rests.filter(r => S.cli.cat === 'todos' || r.cat === S.cli.cat).sort((a, b) => openState(b).open - openState(a).open);
   return `
   <div class="hero">
-    <div class="between"><span class="open">Abierto ahora</span><span class="small muted">📍 Entregamos en tu colonia</span></div>
+    <div class="between"><span class="open">Abierto ahora</span><button class="avatar" data-act="cv" data-arg="perfil" aria-label="Mi cuenta">👤</button></div>
     <h2 style="margin-top:8px">¿Qué se te antoja hoy?</h2>
     <p class="small muted" style="margin:4px 0 10px">Pide de varios lugares en un solo pedido.</p>
     <div class="chips">${CATS.map(c => `<button class="chip" aria-pressed="${S.cli.cat === c.id}" data-act="cat" data-arg="${c.id}">${c.name}</button>`).join('')}</div>
@@ -737,11 +782,11 @@ function vOperador(){
   const o = S.order, b = badges();
   const enCurso = o && ['buscando','asignado','en_camino'].includes(o.status) ? 1 : 0;
   const exc = opExceptions();
-  const nav = [['aprobar', 'Por aprobar', b.operador], ['curso', 'En curso', enCurso], ['excepciones', 'Excepciones', exc.length], ['tabulador', 'Tabulador de envíos', 0]];
-  const main = ({aprobar:opAprobar, curso:opCurso, excepciones:opExcepciones, tabulador:opTabulador})[S.op.tab]();
+  const nav = [['aprobar', 'Por aprobar', b.operador], ['curso', 'En curso', enCurso], ['excepciones', 'Excepciones', exc.length], ['tabulador', 'Tabulador de envíos', 0], ['perfil', 'Mi perfil', 0]];
+  const main = ({aprobar:opAprobar, curso:opCurso, excepciones:opExcepciones, tabulador:opTabulador, perfil:opPerfil})[S.op.tab]();
   const done = SEED_DONE + (o && o.status === 'entregado' ? 1 : 0), envios = SEED_ENVIOS + (o && o.status === 'entregado' ? o.envio : 0);
   return wide(`<div class="app">
-    <nav class="side"><div class="who">Panel del operador</div>${nav.map(n => `<button class="navb" aria-current="${S.op.tab === n[0]}" data-act="optab" data-arg="${n[0]}"><span>${n[1]}</span>${n[2] ? `<span class="badge">${n[2]}</span>` : ''}</button>`).join('')}</nav>
+    <nav class="side"><div class="who">Panel del operador<br><span style="font:500 11.5px var(--body);color:#A79F94">${esc(S.pp.op.nombre)} · ${esc(S.pp.op.turno.split(' · ')[0])}</span></div>${nav.map(n => `<button class="navb" aria-current="${S.op.tab === n[0]}" data-act="optab" data-arg="${n[0]}"><span>${n[1]}</span>${n[2] ? `<span class="badge">${n[2]}</span>` : ''}</button>`).join('')}</nav>
     <section class="main">
       <div class="kpis">
         <div class="kpi"><b class="num">${b.operador}</b><span>Por aprobar</span></div>
@@ -820,6 +865,30 @@ function opExcepciones(){
   if (!x.length) return `<div class="empty">Sin excepciones. 👌<br><span class="small">Aquí aparece un pedido solo si se atora: nadie lo ha tomado o el cliente no responde.</span></div>`;
   return x.map(k => k === 'nadie' ? `<div class="card stack"><div class="between"><b>#${o.id} · Aún sin repartidor</b><span class="tag warn">Esperando</span></div><p class="small muted" style="margin:0">Si en unos minutos nadie lo toma, asígnalo tú.</p><div class="row">${RIDERS.filter(r => riderState(r.id).k === 'free').map(r => `<button class="btn line sm" data-act="assign" data-arg="${r.id}">Asignar a ${r.name} (${r.zona}, libre)</button>`).join('')}</div></div>`
     : `<div class="card stack"><div class="between"><b>#${o.id} · Falta “${esc(o.falta.name)}”</b><span class="tag red">Cliente sin responder</span></div><p class="small muted" style="margin:0">El cliente ya recibió el aviso en la app. Si no responde, el pedido sale sin ese producto.</p><div class="row"><button class="btn line sm">📞 Llamar a ${esc(o.nombre.split(' ')[0])}</button><button class="btn line sm" data-act="falta" data-arg="quitar|">Enviar sin el producto</button></div></div>`).join('');
+}
+function opPerfil(){
+  const o = S.pp.op;
+  const sw = (k, t, sub) => `<div class="setrow"><div><span>${t}</span><small>${sub}</small></div><button class="switch" role="switch" aria-checked="${o[k]}" data-act="pptog" data-arg="op.${k}" aria-label="${t}"></button></div>`;
+  return `<div class="cols">
+    <div class="card stack">
+      <div class="row" style="gap:12px"><div class="avatar lg">🎧</div><div><b style="font:700 17px var(--display)">${esc(o.nombre)}</b><div class="small muted">Operadora · La Calle del Hambre</div></div></div>
+      <label class="field"><span>Nombre</span><input data-pp="op.nombre" value="${esc(o.nombre)}"></label>
+      <label class="field"><span>Teléfono</span><input data-pp="op.tel" value="${esc(o.tel)}" inputmode="tel"></label>
+      <div class="field"><span>Mi turno</span><div class="slots">${['Mañana · 9:00 a 15:00', 'Tarde · 15:00 a 22:00'].map(t => `<button class="chip" aria-pressed="${o.turno === t}" data-act="ppset" data-arg="op.turno|${t}">${t}</button>`).join('')}</div></div>
+    </div>
+    <div class="stack">
+      <div class="card"><b>Cómo quiero que me avise la app</b>
+        ${sw('sonido', 'Sonido cuando llega un pedido por aprobar', 'Solo los que necesitan tu criterio')}
+        ${sw('atorado', 'Avisarme si un pedido se atora', 'Cuando pasa la meta de su etapa')}
+        ${sw('resumen', 'Resumen al cerrar mi turno', 'Pedidos, envíos y pendientes para quien sigue')}
+      </div>
+      <div class="card"><b>Mi turno de hoy</b>
+        <div class="setrow"><span>Pedidos que aprobé</span><b class="num">9</b></div>
+        <div class="setrow"><span>Se aprobaron solos</span><b class="num">5</b></div>
+        <div class="setrow"><span>Excepciones que resolví</span><b class="num">2</b></div>
+      </div>
+    </div>
+  </div>`;
 }
 function opTabulador(){
   return `<div class="card"><h3 style="font-size:15px;margin-bottom:6px">Tabulador de envíos</h3><table><thead><tr><th>Colonia</th><th>Zona</th><th>Envío</th><th>Nota</th></tr></thead><tbody>
@@ -1219,10 +1288,25 @@ function vRepartidor(){
   const mine = o && o.rider === me.id && ['asignado','en_camino','entregado'].includes(o.status);
   const tab = S.rep.tab;
   const inner = `
-  <div class="bar"><div style="flex:1"><h3>Hola, ${me.name}</h3><div class="small muted">Zona ${me.zona} · ${S.rep.on ? '<span class="open" style="font-size:11.5px">Disponible</span>' : '<span class="closed-tag" style="font-size:11.5px">No disponible</span>'}</div></div><button class="switch" role="switch" aria-checked="${S.rep.on}" data-act="repon" aria-label="Disponible"></button></div>
-  <div class="pad" style="padding-bottom:4px"><div class="seg" style="grid-template-columns:repeat(3,minmax(0,1fr))"><button aria-pressed="${tab === 'disponibles'}" data-act="reptab" data-arg="disponibles">Disponibles${o && o.status === 'buscando' && S.rep.on ? ' · 1' : ''}</button><button aria-pressed="${tab === 'mio'}" data-act="reptab" data-arg="mio">Mi pedido${mine && o.status !== 'entregado' ? ' · 1' : ''}</button><button aria-pressed="${tab === 'dia'}" data-act="reptab" data-arg="dia">Mi día</button></div></div>
-  <div class="pad stack">${tab === 'disponibles' ? repDisponibles(o, mine) : tab === 'dia' ? repDia(o) : repMio(o, mine)}</div>`;
+  <div class="bar"><button class="avatar" data-act="reptab" data-arg="perfil" aria-label="Mi perfil">${S.pp.rep.foto ? `<img src="${S.pp.rep.foto}" alt="">` : '🛵'}</button><div style="flex:1"><h3>Hola, ${me.name}</h3><div class="small muted">Zona ${me.zona} · ${S.rep.on ? '<span class="open" style="font-size:11.5px">Disponible</span>' : '<span class="closed-tag" style="font-size:11.5px">No disponible</span>'}</div></div><button class="switch" role="switch" aria-checked="${S.rep.on}" data-act="repon" aria-label="Disponible"></button></div>
+  ${tab === 'perfil' ? '' : `<div class="pad" style="padding-bottom:4px"><div class="seg" style="grid-template-columns:repeat(3,minmax(0,1fr))"><button aria-pressed="${tab === 'disponibles'}" data-act="reptab" data-arg="disponibles">Disponibles${o && o.status === 'buscando' && S.rep.on ? ' · 1' : ''}</button><button aria-pressed="${tab === 'mio'}" data-act="reptab" data-arg="mio">Mi pedido${mine && o.status !== 'entregado' ? ' · 1' : ''}</button><button aria-pressed="${tab === 'dia'}" data-act="reptab" data-arg="dia">Mi día</button></div></div>`}
+  <div class="pad stack">${tab === 'disponibles' ? repDisponibles(o, mine) : tab === 'dia' ? repDia(o) : tab === 'perfil' ? repPerfil(me) : repMio(o, mine)}</div>`;
   return phone(inner, 'repartidor');
+}
+function repPerfil(me){
+  const r = S.pp.rep;
+  const docs = [['INE', true], ['Licencia de manejo', true], ['Tarjeta de circulación', false]];
+  return `<div class="row"><button class="back" data-act="reptab" data-arg="disponibles" aria-label="Regresar">‹</button><h3 style="font-size:17px">Mi perfil</h3></div>
+    <div class="row" style="gap:14px"><div class="avatar lg">${r.foto ? `<img src="${r.foto}" alt="">` : '🛵'}</div><div class="stack" style="gap:4px"><b style="font:700 17px var(--display)">${me.name}</b><span class="small muted">👍 96% de clientes contentos</span><label class="btn line sm" style="cursor:pointer;justify-self:start">📷 Cambiar foto<input type="file" accept="image/*" data-photo="rider" hidden></label></div></div>
+    <div class="card stack"><b>Mis datos</b>
+      <label class="field"><span>Teléfono</span><input data-pp="rep.tel" value="${esc(r.tel)}" inputmode="tel"></label>
+      <div class="field"><span>Zona donde prefiero trabajar</span><div class="slots">${['Norte', 'Sur', 'Las dos'].map(z => `<button class="chip" aria-pressed="${r.zona === z}" data-act="ppset" data-arg="rep.zona|${z}">${z}</button>`).join('')}</div></div>
+      <div class="field"><span>Vehículo</span><div class="slots">${['Moto', 'Bici', 'Auto'].map(v => `<button class="chip" aria-pressed="${r.veh === v}" data-act="ppset" data-arg="rep.veh|${v}">${v}</button>`).join('')}</div></div>
+      ${r.veh !== 'Bici' ? `<label class="field"><span>Placas</span><input data-pp="rep.placas" value="${esc(r.placas)}"></label>` : ''}
+      <label class="field"><span>Contacto de emergencia</span><input data-pp="rep.emerg" value="${esc(r.emerg)}"></label>
+    </div>
+    <div class="card"><b>Documentos</b>${docs.map(d => `<div class="doc"><span>${d[0]}</span>${d[1] ? '<span class="tag ok">✓ Revisado</span>' : `<button class="btn line sm" data-act="ppmsg" data-arg="repartidor|Sube la foto de tu ${d[0].toLowerCase()} y La Calle del Hambre la revisa.">Subir foto</button>`}</div>`).join('')}</div>
+    <p class="small muted" style="margin:0">Tu nombre y tu foto los ve el cliente cuando vas en camino. Tu teléfono y documentos solo los ve La Calle del Hambre.</p>`;
 }
 function repDia(o){
   const mineDone = SEED.filter(x => x.rider === ME_RIDER && x.st === 'entregado').map(x => ({id:x.id, col:x.col, hora:x.hora, envio:x.envio, cash:x.pago === 'efectivo' ? x.comida + x.envio : 0}));
@@ -1333,6 +1417,9 @@ const A = {
   accept: () => { S.order.status = 'buscando'; toast('cliente', '¡Listo! Ya buscamos a tu repartidor.'); },
   cancel: () => { S.order.status = 'cancelado'; },
   reptab: v => { S.rep.tab = v; },
+  ppset: v => { const [path, val] = v.split('|'), [a, b] = path.split('.'); S.pp[a][b] = val; },
+  pptog: v => { const [a, b] = v.split('.'); S.pp[a][b] = !S.pp[a][b]; },
+  ppmsg: v => { const [role, msg] = v.split('|'); toast(role, msg); },
   repon: () => { S.rep.on = !S.rep.on; toast('repartidor', S.rep.on ? 'Ya estás disponible. Te llegan pedidos.' : 'Listo, no te llegan pedidos nuevos.'); },
   llegue: () => { S.order.llego = true; toast('repartidor', 'Avisamos al cliente que estás afuera.'); },
   auto: () => { S.op.auto = !S.op.auto; },
@@ -1439,6 +1526,7 @@ document.addEventListener('input', e => {
     const g = document.getElementById('pgen-btn'); if (g) g.disabled = !d.name.trim(); const h = document.getElementById('pgen-hint'); if (h) h.hidden = !!d.name.trim(); }
   if ('pdai' in t.dataset && S.res.edit) S.res.edit.det = t.value;
   if ('cal' in t.dataset && S.order && S.order.cal) S.order.cal.txt = t.value;
+  if (t.dataset.pp){ const [a, b] = t.dataset.pp.split('.'); S.pp[a][b] = t.value; }
   if (t.dataset.pf && S.res.prof){ S.res.prof[t.dataset.pf] = t.value; profLive(); }
 });
 function profLive(){
@@ -1449,6 +1537,11 @@ function profLive(){
 }
 document.addEventListener('change', e => {
   const t = e.target;
+  if (t.dataset.photo === 'rider' && t.files && t.files[0]){
+    const img = new Image(), url = URL.createObjectURL(t.files[0]);
+    img.onload = () => { const k = Math.min(1, 300 / Math.max(img.width, img.height)), c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); S.pp.rep.foto = c.toDataURL('image/jpeg', .85); URL.revokeObjectURL(url); render(); };
+    img.src = url; return;
+  }
   if (t.dataset.photo && t.files && t.files[0] && S.res.prof){
     const kind = t.dataset.photo, img = new Image(), url = URL.createObjectURL(t.files[0]);
     img.onload = () => {
