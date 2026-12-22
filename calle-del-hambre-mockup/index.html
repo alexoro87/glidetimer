@@ -299,6 +299,10 @@ th{font-size:11.5px;color:var(--muted);font-weight:600}
 .setrow div{display:grid;gap:1px}.setrow small{color:var(--muted);font-size:12px}
 .doc{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px}
 .doc:last-child{border-bottom:0}
+.powered{display:inline-flex;align-items:center;gap:7px;margin-top:8px;font-size:11.5px;color:#5B6478}
+.powered svg{width:20px;height:20px}
+.powered b{font:800 12.5px Sora,Inter,sans-serif;color:#172033}
+.powered b span{color:#E08300}
 .alert{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:12px;background:var(--warn-soft);font-size:13px}
 .alert.red{background:var(--chile-soft)}
 tr.click{cursor:pointer}
@@ -314,7 +318,7 @@ tr.sel td{background:#EEF2FF}
 <header class="top">
   <div class="brand">
     <div class="logo">CH</div>
-    <div><h1>La Calle del Hambre</h1><p>Mockup de la app · Propuesta 2: cada quien se atiende solo</p></div>
+    <div><h1>La Calle del Hambre</h1><p>Mockup de la app · Versión 1 · <a href="v2/" style="color:inherit;font-weight:700">Ver versión 2 →</a></p></div>
   </div>
   <nav class="tabs" role="tablist" id="tabs"></nav>
 </header>
@@ -323,7 +327,7 @@ tr.sel td{background:#EEF2FF}
   <aside class="journey" id="journey"></aside>
   <main class="stage" id="stage"></main>
 </div>
-<p class="foot">Mockup con datos de ejemplo (restaurantes, precios y tabulador de envío). Hecho por MApps · Micro apps para tu negocio.</p>
+<p class="foot">Mockup con datos de ejemplo (restaurantes, precios y tabulador de envío).<br><span class="powered"><svg viewBox="0 0 120 120" aria-hidden="true"><rect width="120" height="120" rx="30" fill="#2F5BFF"/><path d="M33 84V38l27 28 27-28v46" fill="none" stroke="#fff" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/><rect x="52" y="77" width="16" height="16" rx="5" fill="#FFB020"/></svg>powered by <b><span>M</span>Apps</b></span></p>
 
 <script>
 /* ================= Datos de ejemplo ================= */
