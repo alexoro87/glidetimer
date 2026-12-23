@@ -84,8 +84,8 @@ h1,h2,h3,h4{font-family:Sora,Inter,sans-serif;margin:0;letter-spacing:-.01em}
 .nav button[aria-pressed=true]{color:var(--ink)}
 .nav .ico{width:23px;height:23px}
 .nav i{position:absolute;top:-4px;left:calc(50% + 6px);min-width:16px;height:16px;border-radius:99px;background:var(--chile);color:#fff;font-size:10px;font-style:normal;display:grid;place-items:center;padding:0 4px}
-.toast{position:absolute;left:14px;right:14px;bottom:86px;background:var(--ink);color:#fff;border-radius:12px;padding:10px 12px;font-size:13px;z-index:9;box-shadow:0 6px 16px rgba(0,0,0,.2)}
-.wide .toast,.web .toast{left:auto;right:20px;bottom:20px;width:360px}
+.toast{position:absolute;left:14px;right:14px;top:40px;background:var(--ink);color:#fff;border-radius:12px;padding:10px 12px;font-size:13px;z-index:9;box-shadow:0 6px 16px rgba(0,0,0,.2)}
+.wide .toast,.web .toast{left:auto;right:20px;top:auto;bottom:20px;width:360px}
 
 /* ---------- Piezas comunes ---------- */
 .circle{width:38px;height:38px;border-radius:50%;background:var(--soft);display:grid;place-items:center;flex:none}
@@ -239,7 +239,7 @@ h1,h2,h3,h4{font-family:Sora,Inter,sans-serif;margin:0;letter-spacing:-.01em}
 .mapfull{position:relative;flex:1;background:#E8EEE6;overflow:hidden;min-height:180px}
 .mapfull svg{position:absolute;inset:0;width:100%;height:100%}
 .online{position:absolute;top:12px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:8px;background:var(--paper);border-radius:99px;padding:7px 8px 7px 14px;font-weight:700;font-size:13px;box-shadow:0 3px 10px rgba(0,0,0,.15);white-space:nowrap}
-.rpanel{background:var(--paper);border-radius:22px 22px 0 0;padding:14px 16px;display:grid;gap:10px;box-shadow:0 -4px 16px rgba(0,0,0,.08);margin-top:-18px;position:relative;flex:none}
+.rpanel{max-height:72%;overflow-y:auto;background:var(--paper);border-radius:22px 22px 0 0;padding:14px 16px;display:grid;gap:10px;box-shadow:0 -4px 16px rgba(0,0,0,.08);margin-top:-18px;position:relative;flex:none}
 .rpanel h3{font-size:18px}
 .offer .tp{display:flex;align-items:center;gap:12px}
 .ring{width:54px;height:54px;border-radius:50%;background:conic-gradient(var(--chile) 75%,var(--line) 0);display:grid;place-items:center;flex:none}
@@ -690,7 +690,7 @@ function rInicio(){
   else if (mine) p = `<h3>Tienes un pedido en curso</h3><p class="meta" style="margin:0">El siguiente te llega al entregar este. Así no se te junta nada.</p><button class="big dark" data-a="r_scr" data-v="pedido">Ver mi pedido</button>`;
   else if (o && o.status === 'buscando' && !R_.skip) p = `<div class="offer" style="display:grid;gap:10px"><div class="tp"><div class="ring"><span>0:45</span></div><div><span class="tagok">De tu lado · Norte</span><h3 style="margin-top:4px">#${o.id} · Balboa</h3><span class="meta">Recoger en ${oRids(o).length} local${oRids(o).length > 1 ? 'es' : ''} · 2.1 km</span></div></div>
       <div class="kv"><div><small>Tu envío</small><b>${mx(o.envio)}</b></div><div><small>Cobrar</small><b>${o.pago === 'efectivo' ? mx(cobrar(o)) : '$0'}</b></div><div><small>Pago</small><b>${o.pago === 'efectivo' ? 'Efectivo' : 'Pagado'}</b></div></div>
-      <button class="big" data-a="r_take">Tomar pedido</button><button class="meta" data-a="r_skip" style="text-align:center">Dejar pasar</button></div>`;
+      <div class="row2"><button class="big ghost2" data-a="r_skip">Dejar pasar</button><button class="big ok" data-a="r_take">✓ Aceptar pedido</button></div></div>`;
   else if (o && o.status === 'buscando') p = `<h3>Dejaste pasar el #${o.id}</h3><p class="meta" style="margin:0">Se lo ofrecemos a otros repartidores.</p><button class="big dark" data-a="r_unskip">Volver a verlo</button>`;
   else p = `<h3>Buscando pedidos de tu lado…</h3><p class="meta" style="margin:0">Te avisamos con sonido. Mientras, quédate cerca de La Calle del Hambre.</p>`;
   return `<div class="mapfull">${MAPSVG('start')}<div class="online">${R_.on ? 'Conectado · Zona Norte' : 'Desconectado'}<button class="tog ${R_.on ? 'on' : ''}" data-a="r_on" aria-label="Conectarme"></button></div></div><div class="rpanel">${p}</div>`;
@@ -738,9 +738,9 @@ function sPedidos(){
   if (mine && mine.st === 'nuevo') card = `<div class="newo"><div class="h"><span>🔔 Pedido nuevo #${o.id}</span><span style="font-size:13px">Recoge Luis 🛵</span></div><div class="b">
       <div>${ls.map(l => `<span class="ln"><b>${l.q} × ${esc(l.n)}</b></span>`).join('')}</div>
       <span class="meta">Ya hay repartidor en camino. Solo ves lo que te toca preparar.</span>
-      <b style="font-size:13px">¿En cuánto lo tienes?</b>
-      <div class="times">${['15','25','35','45'].map(t => `<button aria-pressed="${S.res.t[S.loc] === t}" data-a="s_t" data-v="${t}">${t} min</button>`).join('')}</div>
-      <button class="big" data-a="s_acepto" ${S.res.t[S.loc] ? '' : 'disabled'}>Empezar a preparar</button></div></div>`;
+      <b style="font-size:13px">¿En cuánto lo tienes? <span class="meta" style="font-weight:500">(puedes cambiarlo)</span></b>
+      <div class="times">${['15','25','35','45'].map(t => `<button aria-pressed="${(S.res.t[S.loc] || '25') === t}" data-a="s_t" data-v="${t}">${t} min</button>`).join('')}</div>
+      <button class="big ok" data-a="s_acepto">✓ Aceptar pedido · listo en ${S.res.t[S.loc] || '25'} min</button></div></div>`;
   else if (mine && mine.st === 'prep'){
     const fpend = o.falta && o.falta.rid === S.loc && !o.falta.decision, fdone = o.falta && o.falta.rid === S.loc && o.falta.decision;
     card = `<div class="oc live" style="margin-top:12px"><div class="r1"><b>#${o.id} · Recoge Luis</b><span class="clock">${mine.t}:00</span></div><span class="meta">${ls.map(l => `${l.q} × ${esc(l.n)}`).join(' · ')}</span>
@@ -976,7 +976,7 @@ const A = {
   s_scr: v => { S.res.scr = v; },
   s_pausa: () => { S.pausa[S.loc] = !S.pausa[S.loc]; log('Restaurante', `${rest(S.loc).n} ${S.pausa[S.loc] ? 'se puso en pausa' : 'volvió a recibir pedidos'}.`); },
   s_t: v => { S.res.t[S.loc] = v; },
-  s_acepto: () => { const o = S.order; o.rests[S.loc] = {st:'prep', t:S.res.t[S.loc]}; log('Restaurante', `${rest(S.loc).n} lo tiene en ${S.res.t[S.loc]} min.`); toast(`Avisamos a Luis y al cliente: listo en ${S.res.t[S.loc]} min.`); },
+  s_acepto: () => { const o = S.order; S.res.t[S.loc] ||= '25'; o.rests[S.loc] = {st:'prep', t:S.res.t[S.loc]}; log('Restaurante', `${rest(S.loc).n} lo tiene en ${S.res.t[S.loc]} min.`); toast(`Avisamos a Luis y al cliente: listo en ${S.res.t[S.loc]} min.`); },
   s_listo: () => { S.order.rests[S.loc].st = 'listo'; log('Restaurante', `${rest(S.loc).n} lo marcó listo.`); toast('Avisamos a Luis que ya está listo.'); },
   s_falta: () => { const o = S.order, ln = o.lines.find(l => l.key.startsWith(S.loc + '|')), it = item(ln.key);
     const opts = S.menu[S.loc].map((_, i) => S.loc + '|' + i).filter(k => k !== ln.key && !S.agot[k]).slice(0, 2);
