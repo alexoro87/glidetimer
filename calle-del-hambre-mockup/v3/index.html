@@ -378,6 +378,51 @@ h1,h2,h3,h4{font-family:Sora,Inter,sans-serif;margin:0;letter-spacing:-.01em}
 .coms small{display:block;color:var(--muted);font-size:11.5px}
 .autoon{background:var(--ink)!important;color:#fff!important;border-color:var(--ink)!important}
 
+/* ---------- Resumen con métricas ---------- */
+.per{display:flex;gap:4px;background:var(--soft);border-radius:12px;padding:4px;width:max-content}
+.per button{border-radius:9px;padding:7px 14px;font-weight:700;font-size:13px;color:var(--muted)}
+.per button[aria-pressed=true]{background:var(--paper);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.wide .kpis,.web .kpis{grid-template-columns:repeat(3,minmax(0,1fr))}
+.kpi{background:var(--soft);border-radius:14px;padding:12px;display:grid;gap:2px;align-content:start}
+.kpi small{font-size:12px;color:var(--muted)}
+.kpi b{font:800 22px Sora,sans-serif;line-height:1.15}
+.kpi b span{font:600 13px Inter,sans-serif;color:var(--muted)}
+.kpi em{font-style:normal;font-size:11.5px;color:var(--muted)}
+.kpi.bad{background:var(--chile-soft)}.kpi.bad b{color:var(--chile-ink)}
+.dl{font-weight:700}.dl.up{color:var(--ok)}.dl.dn{color:var(--chile-ink)}
+.mgrid{display:grid;gap:10px}
+.web .mgrid{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+.blk{border:1px solid var(--line);border-radius:16px;padding:14px;display:grid;gap:10px;background:var(--paper);min-width:0}
+.blk.full{grid-column:1/-1}
+.blk h3{font-size:15px;margin:0}.blk h3 small{display:block;font:500 12px Inter,sans-serif;color:var(--muted);margin-top:2px}
+.blk h4{font-size:13px;margin:4px 0 0;color:var(--muted);font-weight:700}
+.hb{display:grid;gap:6px}
+.hb div{display:grid;grid-template-columns:112px minmax(0,1fr) 46px;gap:8px;align-items:center;font-size:12.5px}
+.hb i{display:block;height:12px;border-radius:0 4px 4px 0;background:var(--ink);min-width:2px}
+.hb i.r{background:var(--chile)}.hb i.m{background:#B9B1A6}
+.hb b{text-align:right;font-variant-numeric:tabular-nums}
+.vb{display:flex;align-items:flex-end;gap:4px;height:120px;border-bottom:1px solid var(--line);padding-top:16px}
+.vb>div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch;height:100%;position:relative;min-width:0}
+.vb i{display:block;background:#B9B1A6;border-radius:4px 4px 0 0}
+.vb i.r{background:var(--chile);border-radius:0;margin-top:0}
+.vb i.r:first-child{border-radius:4px 4px 0 0}
+.vb i+i{border-top:2px solid var(--paper)}
+.vb>div>span{position:absolute;top:-16px;left:0;right:0;text-align:center;font-size:10.5px;font-weight:700}
+.vb>div.now i{background:var(--ink)}.vb>div.now i.r{background:var(--chile)}
+.vbx{display:flex;gap:4px;font-size:10.5px;color:var(--muted)}.vbx span{flex:1;text-align:center;min-width:0}
+.lgd{display:flex;gap:12px;font-size:12px;color:var(--muted)}.lgd span::before{content:'';display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px;background:#B9B1A6}.lgd span.lr::before{background:var(--chile)}
+.mf{display:grid;gap:6px}
+.mf div{display:flex;justify-content:space-between;gap:10px;font-size:13px;padding:8px 10px;background:var(--soft);border-radius:10px}
+.mf b{font-variant-numeric:tabular-nums;text-align:right}
+.mt{width:100%;border-collapse:collapse;font-size:12.5px}
+.mt th{text-align:left;font-weight:600;color:var(--muted);padding:6px 4px;border-bottom:1px solid var(--line);font-size:11.5px}
+.mt td{padding:8px 4px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+.mt th:not(:first-child),.mt td:not(:first-child){text-align:right}
+.mt .late{color:var(--chile-ink);font-weight:700}
+.mtw{overflow-x:auto}
+.lost{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px}
+
 /* ---------- Celular: la app a pantalla completa ---------- */
 @media(max-width:860px){
   .top,.panel-demo-desk,.log{display:none}
@@ -524,7 +569,7 @@ const fresh = () => ({
   rep:{scr:'inicio', on:true, chk:{}, skip:false},
   res:{scr:'pedidos', t:{}, foto:false, gen:-1, photo:''},
   op:{scr:'aprobar', msg:null},
-  adm:{scr:'vivo', sel:null, form:null},
+  adm:{scr:'vivo', sel:null, form:null, per:'hoy'},
   order:null,
   log:[],
 });
@@ -1015,17 +1060,85 @@ function wVivo(){
     <div><div class="kbw"><div class="kb">${COLS.map((t, k) => { const here = L.filter(c => c.k === k).sort((a, b) => b.t - a.t); return `<section class="kcol"><header><div><span>${t}</span><span>${here.length}</span></div><small>Meta ${META[k]} min</small></header>${here.map(c => `<button class="kc ${c.h} ${c.live ? 'me' : ''} ${S.adm.sel === c.id ? 'sel' : ''}" data-a="a_sel" data-v="${c.id}"><b>#${c.id} · ${esc(c.n)}</b><small>${esc(c.where)}</small><span class="tm ${c.h === 'r' ? 'tr' : c.h === 'a' ? 'ta' : ''}">${c.t} min <span>/ ${META[k]}</span></span></button>`).join('') || '<small class="meta" style="text-align:center;padding:10px 0">Vacío</small>'}</section>`; }).join('')}</div></div></div>
     ${sel ? decCard(sel, true) : ''}`;
 }
+const PER = {
+  hoy:{lbl:'Hoy', vs:'el jueves pasado', k:1, ped:23, ent:15, ret:4, retPrev:'9% ayer', prom:38, ing:640, cont:79, quejas:5, dPed:15, dIng:12,
+    etapas:[0,1,2,1], horas:[['9',2,0],['10',4,0],['11',6,1],['12',8,2],['1',3,1]], horaNota:'Hasta ahorita, la hora más pesada fue de 12 a 1.',
+    trend:{t:'Últimos 7 días', x:['V','S','D','L','M','Mi','Hoy'], v:[12,15,8,7,10,9,17]}, peor:['#1043 · 62 min', 'Fonda Doña Lupe tardó 38 min en cocina (meta 20).'],
+    rep:[4, '9 min de 1 a 2 pm'], ticket:287, multi:41, perdidos:[['Fuera de zona',2],['No aceptó el envío',2],['Canceló',1]], perdMx:1400,
+    nuevos:6, frec:17, vuelven:64, qt:[['Llegó tarde',3],['Llegó frío',1],['Faltó algo',1]], auto:14, aprob:2, avisos:6},
+  semana:{lbl:'Semana', vs:'la semana pasada', k:6.4, ped:148, ent:141, ret:15, retPrev:'12% la semana pasada', prom:36, ing:6290, cont:82, quejas:19, dPed:8, dIng:6,
+    etapas:[1,4,7,3], horas:[['9',8,0],['10',14,0],['11',19,1],['12',27,3],['1',30,5],['2',21,3],['3',9,1],['6',7,0],['7',8,1],['8',5,1]], horaNota:'La hora más pesada es de 1 a 2 pm: ahí se juntan los retrasos.',
+    trend:{t:'Últimas 6 semanas', x:['S1','S2','S3','S4','S5','Esta'], v:[14,13,11,12,12,10]}, peor:['#0988 · 71 min', 'Llovió y no había repartidor en Zona Sur.'],
+    rep:[5, '11 min los sábados a la 1 pm'], ticket:279, multi:38, perdidos:[['Fuera de zona',7],['No aceptó el envío',5],['Canceló',3]], perdMx:4200,
+    nuevos:31, frec:117, vuelven:66, qt:[['Llegó tarde',10],['Llegó frío',4],['Faltó algo',3],['Otro',2]], auto:95, aprob:2, avisos:31},
+  mes:{lbl:'Mes', vs:'el mes pasado', k:26, ped:612, ent:590, ret:55, retPrev:'11% el mes pasado', prom:37, ing:25980, cont:81, quejas:74, dPed:12, dIng:10,
+    etapas:[3,14,27,11], horas:[['9',30,0],['10',55,1],['11',78,4],['12',112,11],['1',121,19],['2',86,10],['3',37,2],['6',29,1],['7',36,4],['8',28,3]], horaNota:'De 12 a 2 pm salen 6 de cada 10 retrasos.',
+    trend:{t:'Últimos 6 meses', x:['Jul','Ago','Sep','Oct','Nov','Dic'], v:[16,14,13,12,11,9]}, peor:['#0612 · 84 min', 'Mariscos El Puerto se saturó un domingo.'],
+    rep:[5, '12 min los domingos de 1 a 3 pm'], ticket:283, multi:39, perdidos:[['Fuera de zona',24],['No aceptó el envío',19],['Canceló',12]], perdMx:15600,
+    nuevos:118, frec:494, vuelven:63, qt:[['Llegó tarde',38],['Llegó frío',17],['Faltó algo',12],['Otro',7]], auto:385, aprob:2, avisos:118},
+};
+const ETAPAS = ['Aprobación', 'Buscando repartidor', 'En cocina', 'En camino'];
+const hbars = (rows, max, cls = '', fmt = x => x) => `<div class="hb">${rows.map(r => `<div title="${r[0]}: ${fmt(r[1])}"><span>${r[0]}</span><i class="${r[2] || cls}" style="width:${max ? r[1] / max * 100 : 0}%"></i><b>${fmt(r[1])}</b></div>`).join('')}</div>`;
+const delta = (n, good = 'up') => `<span class="dl ${(n >= 0) === (good === 'up') ? 'up' : 'dn'}">${n >= 0 ? '▲' : '▼'} ${Math.abs(n)}%</span>`;
 function aRes(wide){
-  const o = S.order, del = o && o.status === 'entregado';
-  const cards = [['Pedidos', 23 + (o ? 1 : 0)], ['Entregados', delivered()], ['Ingreso por envíos', mx(640 + (del ? o.envio : 0))], ['Clientes contentos', '79%']];
-  const body = `<div class="${wide ? 'wcards' : 'stat2'}">${cards.map(c => `<div><small>${c[0]}</small><b>${c[1]}</b></div>`).join('')}</div>
-    <div class="again" style="margin:0;display:block"><div class="t"><b>Tiempo promedio de entrega: 38 min</b>La meta es 45 min</div><div class="meter"><i class="g" style="width:84%"></i></div></div>
-    <h3 style="font-size:15px;margin-top:6px">Pedidos por hora</h3>
-    <div class="bars" style="${wide ? 'max-width:520px' : ''}">${[[9,2],[10,4],[11,6],[12,8 + (o ? 1 : 0)],[13,3]].map(b => `<div><i style="height:${b[1] * 10 + 4}px"></i>${b[0]}:00</div>`).join('')}</div>
-    <div class="again" style="margin:0"><div class="t"><b>Lo que más se pidió</b>Comida corrida · Tacos al pastor · Refresco</div></div>
-    <h3 style="font-size:15px;margin-top:6px">Lo que dicen los clientes</h3>
-    <div class="coms">${o && o.rated ? `<div>${'⭐'.repeat(o.rated)} Pedido #${o.id}<small>${esc(o.cli)} · hace un momento</small></div>` : ''}${COMS.map(c => `<div>${c[0]} ${c[1]}<small>${c[2]}</small></div>`).join('')}</div>`;
-  return wide ? `<h2>Resumen de hoy</h2>${body}` : `<div class="rtop"><div><b>Resumen de hoy</b><small>Jueves · hasta las ${now()}</small></div></div><div class="view px" style="padding-top:12px;display:grid;gap:8px;align-content:start">${body}</div>`;
+  const o = S.order, del = o && o.status === 'entregado', per = S.adm.per, P = PER[per], hoy = per === 'hoy', k = P.k;
+  const live = hoy && del ? o.tc - o.t0 : null, liveLate = live !== null && live > 45;
+  const ped = P.ped + (hoy && o ? 1 : 0), ent = hoy ? delivered() : P.ent, ret = P.ret + (liveLate ? 1 : 0), pct = Math.round(ret / ped * 100);
+  const cash = [S.luisCash, 520, 310, 180], ing = P.ing + (hoy && del ? o.envio : 0);
+  const kpis = [
+    [`⚠ Pedidos retrasados`, `${ret} <span>de ${ped} · ${pct}%</span>`, `${P.retPrev} · retrasado = más de 45 min`, pct > 12],
+    ['Tiempo promedio de entrega', `${P.prom} min`, 'Meta: 45 min', P.prom > 45],
+    ['Pedidos entregados', `${ent}`, `${delta(P.dPed)} contra ${P.vs}`],
+    ['Ingreso por envíos', mx(ing), `${delta(P.dIng)} contra ${P.vs}`],
+    hoy ? ['Efectivo por recibir', mx(cash.reduce((a, b) => a + b, 0)), `En ${cash.length} repartidores · corte al final del día`] : ['Ticket promedio', mx(P.ticket), 'Lo que gasta cada pedido'],
+    ['Clientes contentos', `${P.cont}%`, `${P.quejas} quejas`],
+  ];
+  const head = `<div class="per" role="group" aria-label="Periodo">${Object.entries(PER).map(([id, x]) => `<button aria-pressed="${per === id}" data-a="a_per" data-v="${id}">${x.lbl}</button>`).join('')}</div>`;
+  const kp = `<div class="kpis">${kpis.map(c => `<div class="kpi ${c[3] ? 'bad' : ''}"><small>${c[0]}</small><b>${c[1]}</b><em>${c[2]}</em></div>`).join('')}</div>`;
+  const hmax = Math.max(...P.horas.map(h => h[1])), tmax = Math.max(...P.trend.v);
+  const retr = `<div class="blk full"><h3>1. Retrasos<small>Dónde se atoran los pedidos y a qué hora</small></h3>
+    <div class="mgrid" style="${wide ? 'grid-template-columns:1fr 1fr;gap:18px' : ''}">
+      <div style="display:grid;gap:8px"><h4>¿En qué etapa se atoraron? · ${ret}</h4>${hbars(ETAPAS.map((e, i) => [e, P.etapas[i] + (liveLate && i === 2 ? 1 : 0)]), Math.max(...P.etapas, 1), 'r')}
+        <span class="meta">${P.etapas[2] >= P.etapas[1] ? '👉 La mayoría se atora en cocina: revisar restaurantes.' : '👉 Faltan repartidores en horas pico.'}</span>
+        <h4>${P.trend.t} · % de pedidos retrasados</h4>
+        <div class="vb">${P.trend.v.map((v, i) => `<div class="${i === P.trend.v.length - 1 ? 'now' : ''}" title="${P.trend.x[i]}: ${v}% retrasados"><span>${v}%</span><i style="height:${v / tmax * 100}%"></i></div>`).join('')}</div>
+        <div class="vbx">${P.trend.x.map(x => `<span>${x}</span>`).join('')}</div></div>
+      <div style="display:grid;gap:8px"><h4>Pedidos por hora</h4><div class="lgd"><span>A tiempo</span><span class="lr">Retrasados</span></div>
+        <div class="vb">${P.horas.map(h => `<div title="${h[0]}: ${h[1]} pedidos, ${h[2]} retrasados"><span>${h[1]}</span><i class="r" style="height:${h[2] / hmax * 100}%;${h[2] ? '' : 'display:none'}"></i><i style="height:${(h[1] - h[2]) / hmax * 100}%"></i></div>`).join('')}</div>
+        <div class="vbx">${P.horas.map(h => `<span>${h[0]}</span>`).join('')}</div>
+        <span class="meta">${P.horaNota}</span>
+        <div class="mf"><div><span>🐢 El más tardado</span><b>${P.peor[0]}</b></div><div style="background:none;padding:0 10px;margin-top:-4px"><span class="meta">${P.peor[1]}</span></div>
+        <div><span>🛵 Tiempo en conseguir repartidor</span><b>${P.rep[0]} min · meta 5</b></div><div style="background:none;padding:0 10px;margin-top:-4px"><span class="meta">Lo peor: ${P.rep[1]}</span></div>
+        ${live !== null ? `<div><span>Pedido #${o.id} de la demo</span><b>${live} min · ${liveLate ? '⚠ retrasado' : '✓ a tiempo'}</b></div>` : ''}</div></div>
+    </div></div>`;
+  const pmax = Math.max(...P.perdidos.map(x => x[1]));
+  const ventas = `<div class="blk"><h3>2. Ventas<small>Contra ${P.vs}</small></h3>
+    <div class="mf"><div><span>Pedidos</span><b>${ped} ${delta(P.dPed)}</b></div><div><span>Ticket promedio</span><b>${mx(P.ticket)}</b></div><div><span>Pedidos con varios locales</span><b>${P.multi}%</b></div></div>
+    <h4>Pedidos perdidos y por qué · ${P.perdidos.reduce((a, b) => a + b[1], 0)}</h4>${hbars(P.perdidos, pmax, 'm')}
+    <span class="meta">≈ ${mx(P.perdMx)} que no se vendieron. ${P.perdidos[0][1] >= P.perdidos[1][1] ? 'Si la zona creciera a Bosques de Viena, se recupera la mayoría.' : ''}</span></div>`;
+  const qmax = Math.max(...P.qt.map(x => x[1]));
+  const clientes = `<div class="blk"><h3>3. Clientes</h3>
+    <div class="mf"><div><span>Nuevos · frecuentes</span><b>${P.nuevos} · ${P.frec}</b></div><div><span>Vuelven a pedir en 30 días</span><b>${P.vuelven}%</b></div></div>
+    <h4>Quejas por tipo · ${P.qt.reduce((a, b) => a + b[1], 0)}</h4>${hbars(P.qt, qmax, 'm')}
+    <h4>Dejaron de pedir</h4>
+    ${[['Rosa T.', 'Pedía cada semana · 3 semanas sin pedir'], ['Grupo Sol', 'Comida de oficina · 2 semanas sin pedir'], ['Jorge R.', 'Pedía los viernes · 4 semanas sin pedir']].map(c => `<div class="lost"><span><b>${c[0]}</b><br><span class="meta">${c[1]}</span></span><button class="pill sm" data-a="toast" data-v="Abrimos WhatsApp para escribirle a ${c[0]}.">Escribirle</button></div>`).join('')}</div>`;
+  const T = {lupe:[17, 2, 0, 2180], guero:[12, 0, 1, 1950], esquina:[19, 1, 0, 860], tienda:[5, 0, 0, 420], puerto:[30, 3, 2, 1240], lupita:[0, 0, 0, 0]};
+  const rests = `<div class="blk"><h3>4. Restaurantes<small>Preparación contra la meta de 20 min</small></h3><div class="mtw"><table class="mt"><thead><tr><th>Local</th><th>Prepara</th><th>Faltantes</th><th>Saturado</th><th>Ventas</th></tr></thead><tbody>
+    ${S.rests.map(r => { const t = T[r.id] || [0, 0, 0, 0]; return `<tr><td>${esc(r.n)}</td><td class="${t[0] > 20 ? 'late' : ''}">${t[0] ? (t[0] > 20 ? '⚠ ' : '') + t[0] + ' min' : '—'}</td><td>${Math.round(t[1] * k)}</td><td>${Math.round(t[2] * k)}</td><td>${t[3] ? mx(Math.round(t[3] * k / 10) * 10) : '—'}</td></tr>`; }).join('')}
+    </tbody></table></div><span class="meta">Saturado = llegó a 5 pedidos activos o se puso en pausa. Lo más vendido: Comida corrida · Tacos al pastor · Refresco.</span></div>`;
+  const R4 = [['Luis', hoy ? S.entregas : Math.round(4 * k), 31, 0, '✓ Cuadra'], ['Carlos', Math.round(4 * k), 35, Math.round(1 * k), '✓ Cuadra'], ['Toño', Math.round(3 * k), 42, Math.round(2 * k), '⚠ Faltan $20'], ['Miguel', Math.round(2 * k), 29, 0, '✓ Cuadra']];
+  const reps = `<div class="blk"><h3>5. Repartidores</h3><div class="mtw"><table class="mt"><thead><tr><th>Nombre</th><th>Entregas</th><th>Promedio</th><th>Dejó pasar</th><th>Corte</th></tr></thead><tbody>
+    ${R4.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td><td class="${r[2] > 40 ? 'late' : ''}">${r[2]} min</td><td>${r[3]}</td><td class="${r[4][0] === '⚠' ? 'late' : ''}">${r[4]}</td></tr>`).join('')}</tbody></table></div></div>`;
+  const opn = `<div class="blk"><h3>6. Operación</h3><div class="mf">
+    <div><span>Aprobados solos por la app</span><b>${Math.round(P.auto / P.ped * 100)}% · ${P.auto} de ${P.ped}</b></div>
+    <div><span>Tiempo en aprobar</span><b>${P.aprob} min · meta 3</b></div>
+    <div><span>Avisos atendidos a mano</span><b>${P.avisos}</b></div></div>
+    <span class="meta">Cada pedido aprobado solo es un mensaje menos de WhatsApp para el operador.</span></div>`;
+  const coms = `<div class="blk"><h3>Lo que dicen los clientes</h3><div class="coms">${o && o.rated ? `<div>${'⭐'.repeat(o.rated)} Pedido #${o.id}<small>${esc(o.cli)} · hace un momento</small></div>` : ''}${COMS.map(c => `<div>${c[0]} ${c[1]}<small>${c[2]}</small></div>`).join('')}</div></div>`;
+  const body = `${kp}<div class="mgrid">${retr}${ventas}${clientes}${rests}${reps}${opn}${coms}</div>`;
+  const ttl = hoy ? 'Resumen de hoy' : per === 'semana' ? 'Resumen de la semana' : 'Resumen del mes';
+  return wide ? `<div style="display:flex;justify-content:space-between;align-items:end;gap:10px;flex-wrap:wrap"><div><h2>${ttl}</h2><span class="meta">${hoy ? `Jueves · hasta las ${now()}` : 'Datos de ejemplo para la demo'}</span></div>${head}</div>${body}`
+    : `<div class="rtop"><div><b>${ttl}</b><small>${hoy ? `Jueves · hasta las ${now()}` : 'Datos de ejemplo'}</small></div></div><div class="view px" style="padding-top:12px;display:grid;gap:10px;align-content:start">${head}${body}</div>`;
 }
 function aLoc(wide){
   const T = {lupe:17, guero:12, esquina:19, puerto:30, tienda:5};
@@ -1058,7 +1171,7 @@ function aRep(wide){
 function newOrder(){
   const c = S.cli, lines = Object.keys(c.cart).map(k => ({key:k, q:c.cart[k]}));
   const f = S.form, col = colById(f.colonia);
-  const o = {id:1050, lines, pago:c.pago, envio:col.envio || 0, fuera:!!col.fuera, colonia:f.colonia, cli:f.nombre.trim(), tel:f.tel, calle:f.calle.trim(), refs:f.refs.trim(), cambio:c.pago === 'efectivo' ? f.cambio.trim() : '', nuevo:S.nuevo, auto:false, anticipo:0, rests:{}, falta:null, msgs:[], llego:false, rated:0, rider:null, tc:S.clock, status:'por_aprobar'};
+  const o = {id:1050, lines, pago:c.pago, envio:col.envio || 0, fuera:!!col.fuera, colonia:f.colonia, cli:f.nombre.trim(), tel:f.tel, calle:f.calle.trim(), refs:f.refs.trim(), cambio:c.pago === 'efectivo' ? f.cambio.trim() : '', nuevo:S.nuevo, auto:false, anticipo:0, rests:{}, falta:null, msgs:[], llego:false, rated:0, rider:null, tc:S.clock, t0:S.clock, status:'por_aprobar'};
   oRids(o).forEach(id => o.rests[id] = {st:'nuevo', t:null});
   const tot = oTot(o);
   if (tot >= 600) o.anticipo = Math.round(tot / 2);
@@ -1160,6 +1273,7 @@ const A = {
   o_asig: v => { if (v === 'live') A.r_take(); else { S.done[1048] = true; log('Operador', 'Asignó el #1048 a Toño.'); toast('Asignado a Toño. Ya le avisamos.'); } S.role = 'operador'; },
   o_res: v => { const [id, m] = v.split('|'); S.done[id] = true; log('Operador', m); toast(m); },
   /* administración */
+  a_per: v => { S.adm.per = v; },
   a_scr: v => { S.adm.scr = v; S.adm.sel = null; S.adm.form = null; },
   a_form: v => { S.adm.form = v || null; S.aform = {nombre:'', tel:'', cat:'corrida', zona:'Norte'}; },
   a_fset: v => { const [k, x] = v.split('|'); S.aform[k] = x; },
